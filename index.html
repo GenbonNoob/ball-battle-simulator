@@ -7,191 +7,41 @@
 <title>Ball Battle Simulator</title>
 <style>
 *{box-sizing:border-box}
-
 body{
- margin:0;
- min-height:100vh;
- background:
- linear-gradient(rgba(5,20,35,.48),rgba(5,20,35,.48)),
+ margin:0;min-height:100vh;
+ background:linear-gradient(rgba(5,20,35,.48),rgba(5,20,35,.48)),
  url('05265edc59c742aed5d29641b97fde10.jpg') center center/cover fixed;
- color:white;
- font-family:Arial,"Noto Sans KR",sans-serif;
+ color:white;font-family:Arial,"Noto Sans KR",sans-serif;
 }
-
-header{
- text-align:center;
- padding:16px;
- background:rgba(16,30,43,.72);
- border-bottom:1px solid rgba(100,150,180,.4);
- backdrop-filter:blur(5px);
-}
-
+header{text-align:center;padding:16px;background:rgba(16,30,43,.72);border-bottom:1px solid rgba(100,150,180,.4);backdrop-filter:blur(5px)}
 header h1{margin:0;font-size:22px}
 header p{margin:5px 0 0;color:#9db4c6;font-size:12px}
-
 main{width:min(850px,100%);margin:auto;padding:14px}
-.page{display:none}
-.page.active{display:block}
-
+.page{display:none}.page.active{display:block}
 h2{text-align:center;font-size:19px}
-
-.status{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:10px;
- margin-bottom:12px;
-}
-
-.status-card{
- background:rgba(23,40,56,.78);
- border:1px solid rgba(100,145,170,.55);
- border-radius:12px;
- padding:10px;
- backdrop-filter:blur(5px);
-}
-
+.status{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.status-card{background:rgba(23,40,56,.78);border:1px solid rgba(100,145,170,.55);border-radius:12px;padding:10px;backdrop-filter:blur(5px)}
 .status-name{font-size:13px;font-weight:bold;margin-bottom:7px}
-
-.healthbar{
- height:25px;
- background:#b83d49;
- border-radius:7px;
- overflow:hidden;
- position:relative;
-}
-
-.health-fill{
- height:100%;
- width:100%;
- background:#35bd75;
- transition:width .12s;
-}
-
-.poison-fill{
- position:absolute;
- top:0;
- left:0;
- height:100%;
- width:0;
- background:#a6ed58;
- opacity:.95;
- pointer-events:none;
- transition:left .12s,width .12s;
-}
-
-.health-number{
- position:absolute;
- inset:0;
- display:flex;
- align-items:center;
- justify-content:center;
- font-weight:bold;
- font-size:13px;
- text-shadow:0 1px 4px black;
-}
-
-.arena-wrap{
- width:min(700px,100%);
- aspect-ratio:1;
- margin:auto;
- border:9px solid #d6e3e9;
- border-radius:27px;
- overflow:hidden;
- background:rgba(5,20,35,.12);
- box-shadow:0 7px 24px #0008;
-}
-
-canvas{
- width:100%;
- height:100%;
- display:block;
- background:transparent;
-}
-
-#message{
- text-align:center;
- min-height:28px;
- padding:10px;
- color:#bdeaff;
- font-weight:bold;
-}
-
-.controls,.selection-actions{
- display:flex;
- justify-content:center;
- gap:9px;
- flex-wrap:wrap;
- margin:12px;
-}
-
-button{
- border:1px solid #52728b;
- border-radius:10px;
- padding:12px 18px;
- background:#1c4965;
- color:white;
- font-weight:bold;
- cursor:pointer;
-}
-
+.healthbar{height:25px;background:#b83d49;border-radius:7px;overflow:hidden;position:relative}
+.health-fill{height:100%;width:100%;background:#35bd75;transition:width .12s}
+.poison-fill{position:absolute;top:0;left:0;height:100%;width:0;background:#a6ed58;opacity:.95;pointer-events:none;transition:left .12s,width .12s}
+.health-number{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:13px;text-shadow:0 1px 4px black}
+.arena-wrap{width:min(700px,100%);aspect-ratio:1;margin:auto;border:9px solid #d6e3e9;border-radius:27px;overflow:hidden;background:rgba(5,20,35,.12);box-shadow:0 7px 24px #0008}
+canvas{width:100%;height:100%;display:block;background:transparent}
+#message{text-align:center;min-height:28px;padding:10px;color:#bdeaff;font-weight:bold}
+.controls,.selection-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:12px}
+button{border:1px solid #52728b;border-radius:10px;padding:12px 18px;background:#1c4965;color:white;font-weight:bold;cursor:pointer}
 button.secondary{background:rgba(38,55,70,.9)}
-
-.selection-grid{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:12px;
-}
-
-.player-panel{
- background:rgba(23,40,56,.82);
- border:1px solid rgba(100,145,170,.55);
- border-radius:14px;
- padding:12px;
- text-align:center;
- backdrop-filter:blur(5px);
-}
-
-.preview{
- height:155px;
- display:flex;
- align-items:center;
- justify-content:center;
-}
-
-.preview img{
- width:190px;
- height:150px;
- object-fit:contain;
-}
-
-.dummy-preview{
- width:105px;
- height:105px;
- border-radius:50%;
- background:radial-gradient(circle at 30% 25%,#eee,#888 55%,#444);
- border:4px solid #ddd;
-}
-
+.selection-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.player-panel{background:rgba(23,40,56,.82);border:1px solid rgba(100,145,170,.55);border-radius:14px;padding:12px;text-align:center;backdrop-filter:blur(5px)}
+.preview{height:155px;display:flex;align-items:center;justify-content:center}
+.preview img{width:190px;height:150px;object-fit:contain}
+.dummy-preview{width:105px;height:105px;border-radius:24px;background:radial-gradient(circle at 30% 25%,#eee,#888 55%,#444);border:4px solid #ddd}
+.snake-preview{width:120px;height:120px}
 .pick-name{font-size:13px;margin:5px}
-
-.pick-button{
- display:block;
- width:100%;
- margin-top:8px;
- background:rgba(36,59,77,.9);
-}
-
-.pick-button.selected{
- background:#245675;
- border:2px solid #61d0ff;
-}
-
-.note{
- text-align:center;
- color:#c1d5e2;
- font-size:12px;
-}
-
+.pick-button{display:block;width:100%;margin-top:8px;background:rgba(36,59,77,.9)}
+.pick-button.selected{background:#245675;border:2px solid #61d0ff}
+.note{text-align:center;color:#c1d5e2;font-size:12px}
 @media(max-width:480px){
  main{padding:10px 8px}
  .arena-wrap{border-width:7px;border-radius:22px}
@@ -201,21 +51,15 @@ button.secondary{background:rgba(38,55,70,.9)}
 }
 </style>
 </head>
-
 <body>
-
 <header>
 <h1>⚔ BALL BATTLE SIMULATOR</h1>
 <p>수중 생존 전투 시뮬레이션</p>
 </header>
-
 <main>
-
 <section id="battlePage" class="page active">
 <h2>전투 화면</h2>
-
 <div class="status">
-
  <div class="status-card">
   <div class="status-name">1P · <span id="name1">푸른고리문어</span></div>
   <div class="healthbar">
@@ -224,7 +68,6 @@ button.secondary{background:rgba(38,55,70,.9)}
    <div class="health-number" id="hpText1">150 / 150</div>
   </div>
  </div>
-
  <div class="status-card">
   <div class="status-name">2P · <span id="name2">회색 더미</span></div>
   <div class="healthbar">
@@ -232,84 +75,70 @@ button.secondary{background:rgba(38,55,70,.9)}
    <div class="poison-fill" id="poisonFill2"></div>
    <div class="health-number" id="hpText2">∞</div>
   </div>
- </div>
-
 </div>
-
-<div class="arena-wrap">
- <canvas id="arena" width="700" height="700"></canvas>
 </div>
-
+<div class="arena-wrap"><canvas id="arena" width="700" height="700"></canvas></div>
 <div id="message">전투 준비 중</div>
-
 <div class="controls">
  <button class="secondary" id="restartBtn">전투 다시 시작</button>
  <button id="openSelectBtn">볼 선택</button>
 </div>
-
 </section>
 
 <section id="selectPage" class="page">
-
 <h2>볼 선택</h2>
 <p class="note">1P와 2P가 사용할 캐릭터를 선택하세요.</p>
-
 <div class="selection-grid">
-
  <div class="player-panel">
   <h3>1P</h3>
-  <div class="preview" id="preview1">
-   <img src="file_00000000447881fa92eb83255ee507d3.png" alt="푸른고리문어">
-  </div>
+  <div class="preview" id="preview1"><img src="file_00000000447881fa92eb83255ee507d3.png" alt="푸른고리문어"></div>
   <div class="pick-name" id="pickName1">푸른고리문어</div>
   <button class="pick-button selected" id="p1oct">푸른고리문어</button>
+  <button class="pick-button" id="p1snake">바다뱀</button>
   <button class="pick-button" id="p1dummy">회색 더미</button>
  </div>
-
  <div class="player-panel">
   <h3>2P</h3>
-  <div class="preview" id="preview2">
-   <div class="dummy-preview"></div>
-  </div>
+  <div class="preview" id="preview2"><div class="dummy-preview"></div></div>
   <div class="pick-name" id="pickName2">회색 더미</div>
   <button class="pick-button" id="p2oct">푸른고리문어</button>
+  <button class="pick-button" id="p2snake">바다뱀</button>
   <button class="pick-button selected" id="p2dummy">회색 더미</button>
  </div>
-
 </div>
-
 <p class="note">회색 더미는 공격하지 않으며 체력이 무한합니다.</p>
-
 <div class="selection-actions">
  <button class="secondary" id="cancelSelectBtn">돌아가기</button>
  <button id="applySelectBtn">선택 완료</button>
 </div>
-
 </section>
-
 </main>
 
 <script>
 const canvas=document.getElementById('arena');
 const ctx=canvas.getContext('2d');
-
 const squid=new Image();
 squid.src='file_00000000447881fa92eb83255ee507d3.png';
 
-const SIZE=700;
-const WALL=55;
-const SPEED=5.2;
-const RADIUS=76;
-
-const BITE_SPEED=15;
-const BITE_RANGE=320;
-const BITE_COOLDOWN=16000;
-const BITE_DAMAGE=10;
-const POISON_DAMAGE=5;
-const POISON_COUNT=4;
-const POISON_INTERVAL=650;
-
+const SIZE=700,WALL=0,SPEED=5.2,RADIUS=76,CORNER=24;
+const BITE_SPEED=15,BITE_RANGE=320,BITE_COOLDOWN=16000;
+const BITE_DAMAGE=10,POISON_DAMAGE=5,POISON_COUNT=4,POISON_INTERVAL=650;
 const SHOT_FADE_DURATION=300;
+
+const SNAKE_HP=200;
+const SNAKE_TAIL_COOLDOWN=4000;
+const SNAKE_TAIL_DURATION=1500;
+const SNAKE_TAIL_DAMAGE=5;
+const SNAKE_TAIL_SWING_DURATION=650;
+const SNAKE_TAIL_LENGTH=215;
+const SNAKE_TAIL_FADE=300;
+
+const SNAKE_SKILL_COOLDOWN=10000;
+const SNAKE_SKILL_DURATION=2500;
+const SNAKE_SKILL_DAMAGE=5;
+const SNAKE_POISON_DAMAGE=1;
+const SNAKE_POISON_INTERVAL=500;
+const SNAKE_SKILL_RANGE=320;
 
 let choices={1:'oct',2:'dummy'};
 let balls=[],shots=[],effects=[];
@@ -319,29 +148,18 @@ let audio=null;
 function sound(freq=400,duration=.08,wave='sine',volume=.035){
  try{
   audio=audio||new(window.AudioContext||window.webkitAudioContext)();
-
   if(audio.state==='suspended')audio.resume();
-
-  const o=audio.createOscillator();
-  const g=audio.createGain();
-
-  o.type=wave;
-  o.frequency.value=freq;
-
+  const o=audio.createOscillator(),g=audio.createGain();
+  o.type=wave;o.frequency.value=freq;
   g.gain.setValueAtTime(volume,audio.currentTime);
   g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);
-
-  o.connect(g);
-  g.connect(audio.destination);
-
-  o.start();
-  o.stop(audio.currentTime+duration);
+  o.connect(g);g.connect(audio.destination);
+  o.start();o.stop(audio.currentTime+duration);
  }catch(e){}
 }
 
 function stopBattle(){
  running=false;
-
  if(raf)cancelAnimationFrame(raf);
  if(countdown)clearInterval(countdown);
 }
@@ -349,64 +167,57 @@ function stopBattle(){
 function showPage(id){
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
  document.getElementById(id).classList.add('active');
-
- if(id==='battlePage'){
-  if(!running)startBattle();
- }else{
-  stopBattle();
- }
+ if(id==='battlePage'){if(!running)startBattle();}
+ else stopBattle();
 }
 
 function makeBall(player,type){
  const angle=player===1?.6:3.7;
-
+ const maxHP=type==='snake'?SNAKE_HP:150;
  return{
   player,type,
-  x:player===1?190:510,
-  y:player===1?245:455,
-  vx:Math.cos(angle)*SPEED,
-  vy:Math.sin(angle)*SPEED,
-  hp:150,
-  poisons:[],
+  x:player===1?190:510,y:player===1?245:455,
+  vx:Math.cos(angle)*SPEED,vy:Math.sin(angle)*SPEED,
+  hp:maxHP,maxHP,poisons:[],
   nextShot:Date.now()+1800,
   nextBite:Date.now()+4500,
-  flash:0,
-  bite:null
+  nextTail:Date.now()+2500,
+  nextSnakeSkill:Date.now()+4000,
+  flash:0,bite:null,grapple:null,heldBy:null
  };
+}
+
+function boxesOverlap(a,b){
+ return Math.abs(a.x-b.x)<RADIUS*2&&Math.abs(a.y-b.y)<RADIUS*2;
+}
+
+function shotHitsBox(shot,target){
+ return Math.abs(shot.x-target.x)<=RADIUS+10&&Math.abs(shot.y-target.y)<=RADIUS+10;
+}
+
+function clampBall(b){
+ const min=RADIUS,max=SIZE-RADIUS;
+ if(b.x<min){b.x=min;b.vx=Math.abs(b.vx);}
+ if(b.x>max){b.x=max;b.vx=-Math.abs(b.vx);}
+ if(b.y<min){b.y=min;b.vy=Math.abs(b.vy);}
+ if(b.y>max){b.y=max;b.vy=-Math.abs(b.vy);}
 }
 
 function startBattle(){
  stopBattle();
-
- balls=[
-  makeBall(1,choices[1]),
-  makeBall(2,choices[2])
- ];
-
- shots=[];
- effects=[];
-
- updateNames();
- updateStatus();
-
+ balls=[makeBall(1,choices[1]),makeBall(2,choices[2])];
+ shots=[];effects=[];
+ updateNames();updateStatus();
  let n=3;
-
  document.getElementById('message').textContent='3';
  running=true;
-
  countdown=setInterval(()=>{
   n--;
-
-  if(n>0){
-   document.getElementById('message').textContent=n;
-   sound(400,.1);
-  }else{
+  if(n>0){document.getElementById('message').textContent=n;sound(400,.1);}
+  else{
    clearInterval(countdown);
-
    document.getElementById('message').textContent='전투 시작!';
-
    sound(750,.2);
-
    lastFrame=performance.now();
    raf=requestAnimationFrame(loop);
   }
@@ -415,89 +226,256 @@ function startBattle(){
 
 function choose(p,type){
  choices[p]=type;
+ const names={oct:'푸른고리문어',snake:'바다뱀',dummy:'회색 더미'};
+ document.getElementById('pickName'+p).textContent=names[type];
+ let preview='';
+ if(type==='oct')preview='<img src="file_00000000447881fa92eb83255ee507d3.png" alt="푸른고리문어">';
+ else if(type==='dummy')preview='<div class="dummy-preview"></div>';
+ else preview='<canvas class="snake-preview" width="150" height="130"></canvas>';
+ document.getElementById('preview'+p).innerHTML=preview;
+ if(type==='snake')drawSnakePreview(document.querySelector('#preview'+p+' canvas'));
+ ['oct','snake','dummy'].forEach(t=>{
+  document.getElementById('p'+p+t).classList.toggle('selected',type===t);
+ });
+}
 
- document.getElementById('pickName'+p).textContent=
-  type==='oct'?'푸른고리문어':'회색 더미';
-
- document.getElementById('preview'+p).innerHTML=
-  type==='oct'
-  ?'<img src="file_00000000447881fa92eb83255ee507d3.png" alt="푸른고리문어">'
-  :'<div class="dummy-preview"></div>';
-
- document.getElementById('p'+p+'oct').classList.toggle('selected',type==='oct');
- document.getElementById('p'+p+'dummy').classList.toggle('selected',type==='dummy');
+function drawSnakePreview(c){
+ if(!c)return;
+ const g=c.getContext('2d');
+ g.clearRect(0,0,c.width,c.height);
+ g.fillStyle='#36bca7';
+ g.strokeStyle='#145f5c';
+ g.lineWidth=5;
+ g.beginPath();
+ g.roundRect(25,15,100,100,22);
+ g.fill();g.stroke();
 }
 
 function updateNames(){
  for(let p=1;p<=2;p++){
-  document.getElementById('name'+p).textContent=
-   choices[p]==='oct'?'푸른고리문어':'회색 더미';
+  const names={oct:'푸른고리문어',snake:'바다뱀',dummy:'회색 더미'};
+  document.getElementById('name'+p).textContent=names[choices[p]];
  }
 }
 
 function hurt(target,amount){
  if(target.type==='dummy')return;
-
  target.hp=Math.max(0,target.hp-amount);
  target.flash=8;
 }
 
 function addPoison(target,amount,count,interval){
  if(target.type==='dummy')return;
-
- for(let i=1;i<=count;i++){
-  target.poisons.push({
-   at:Date.now()+i*interval,
-   amount
-  });
- }
+ for(let i=1;i<=count;i++)target.poisons.push({at:Date.now()+i*interval,amount});
 }
 
 function addEffect(x,y,color='#a6ff52'){
- effects.push({
-  x,y,color,
-  start:Date.now(),
-  duration:420
- });
+ effects.push({x,y,color,start:Date.now(),duration:420});
 }
 
 function attack(a,t,now){
- if(a.type!=='oct')return;
+ /* 붙잡힌 상대는 공격할 수 없음 */
+ if(a.heldBy)return;
 
- const dx=t.x-a.x;
- const dy=t.y-a.y;
- const distance=Math.hypot(dx,dy)||1;
-
- if(now>=a.nextShot&&!a.bite){
-  a.nextShot=now+7000;
-
-  shots.push({
-   x:a.x,y:a.y,
-   vx:dx/distance*10,
-   vy:dy/distance*10,
-   target:t,
-   life:100,
-   fading:false,
-   fadeStart:0
-  });
-
-  sound(650,.07,'triangle',.025);
+ if(a.type==='oct'){
+  const dx=t.x-a.x,dy=t.y-a.y,distance=Math.hypot(dx,dy)||1;
+  if(now>=a.nextShot&&!a.bite){
+   a.nextShot=now+7000;
+   shots.push({x:a.x,y:a.y,vx:dx/distance*10,vy:dy/distance*10,target:t,life:100,fading:false,fadeStart:0});
+   sound(650,.07,'triangle',.025);
+  }
+  if(now>=a.nextBite&&distance<BITE_RANGE&&!a.bite){
+   a.nextBite=now+BITE_COOLDOWN;
+   a.bite={target:t,phase:'charge',timer:0};
+   document.getElementById('message').textContent=a.player+'P · 맹독 물기 준비!';
+   sound(200,.1,'sawtooth',.025);
+  }
  }
 
- if(now>=a.nextBite&&distance<BITE_RANGE&&!a.bite){
-  a.nextBite=now+BITE_COOLDOWN;
+ if(a.type==='snake'){
+  const dx=t.x-a.x,dy=t.y-a.y,distance=Math.hypot(dx,dy)||1;
 
-  a.bite={
-   target:t,
-   phase:'charge',
-   timer:0
-  };
+  if(now>=a.nextSnakeSkill&&distance<SNAKE_SKILL_RANGE&&!a.grapple){
+   a.nextSnakeSkill=now+SNAKE_SKILL_COOLDOWN;
+   a.grapple={target:t,kind:'skill',phase:'charge',elapsed:0,nextTick:500};
+   document.getElementById('message').textContent=a.player+'P · 바다뱀 돌진!';
+   sound(180,.13,'sawtooth',.035);
+   return;
+  }
 
-  document.getElementById('message').textContent=
-   a.player+'P · 맹독 물기 준비!';
+  if(now>=a.nextTail&&!a.grapple){
+   a.nextTail=now+SNAKE_TAIL_COOLDOWN;
 
-  sound(200,.1,'sawtooth',.025);
+   const direction=Math.random()<.5?-1:1;
+   const startAngle=Math.random()*Math.PI*2;
+
+   a.grapple={
+    target:t,
+    kind:'tail',
+    phase:'swing',
+    elapsed:0,
+    angle:startAngle,
+    startAngle,
+    direction,
+    caught:false
+   };
+
+   document.getElementById('message').textContent=a.player+'P · 꼬리 360도 회전!';
+   sound(300,.12,'triangle',.03);
+  }
  }
+}
+
+function beginSnakeHold(a,t,kind){
+ if(a.grapple?.phase==='hold')return;
+ const g=a.grapple;
+ g.target=t;
+ g.kind=kind;
+ g.phase='hold';
+ g.elapsed=0;
+
+ /* 꼬리 공격이 실제로 성공했을 때만 포획 상태로 기록 */
+ if(kind==='tail'){
+  g.caught=true;
+ }
+
+ /* 휘감기 또는 물기 지속 시간 동안 상대 공격 차단 */
+ t.heldBy=a;
+ a.vx=0;a.vy=0;
+ t.vx=0;t.vy=0;
+
+ if(kind==='tail'){
+  g.angle=Math.atan2(t.y-a.y,t.x-a.x);
+  document.getElementById('message').textContent=a.player+'P · 꼬리 휘감기!';
+  sound(260,.12,'triangle',.035);
+ }else{
+  hurt(t,SNAKE_SKILL_DAMAGE);
+  addPoison(t,SNAKE_POISON_DAMAGE,5,SNAKE_POISON_INTERVAL);
+  addEffect(t.x,t.y,'#7be5d7');
+  document.getElementById('message').textContent=a.player+'P · 바다뱀 물기 적중!';
+  sound(140,.16,'sawtooth',.04);
+ }
+}
+
+function tailTouchesTarget(b,t,angle){
+ const dx=t.x-b.x;
+ const dy=t.y-b.y;
+ const ux=Math.cos(angle);
+ const uy=Math.sin(angle);
+ const projection=dx*ux+dy*uy;
+ const perpendicular=Math.abs(dx*uy-dy*ux);
+ const minReach=25;
+ const maxReach=SNAKE_TAIL_LENGTH+RADIUS;
+
+ return projection>=minReach-RADIUS&&
+        projection<=maxReach&&
+        perpendicular<=RADIUS+18;
+}
+
+function updateSnakeGrapple(b,dt){
+ if(!b.grapple)return false;
+
+ const g=b.grapple;
+ const t=g.target;
+ const ms=dt*16.67;
+
+ if(g.phase==='swing'){
+  g.elapsed+=ms;
+  const progress=Math.min(g.elapsed/SNAKE_TAIL_SWING_DURATION,1);
+
+  g.angle=g.startAngle+
+          g.direction*progress*Math.PI*2;
+
+  if(tailTouchesTarget(b,t,g.angle)){
+   beginSnakeHold(b,t,'tail');
+   return true;
+  }
+
+  if(progress>=1){
+   /* 실패: 꼬리만 퇴장시키고 포획 상태는 만들지 않음 */
+   g.phase='release';
+   g.elapsed=0;
+   g.caught=false;
+   return true;
+  }
+
+  return true;
+ }
+
+ if(g.phase==='charge'){
+  const dx=t.x-b.x,dy=t.y-b.y;
+  const distance=Math.hypot(dx,dy)||1;
+
+  if(boxesOverlap(b,t)){
+   beginSnakeHold(b,t,'skill');
+   return true;
+  }
+
+  const nx=dx/distance,ny=dy/distance;
+  const step=BITE_SPEED*dt;
+
+  b.x+=nx*step;
+  b.y+=ny*step;
+  b.vx=nx*BITE_SPEED;
+  b.vy=ny*BITE_SPEED;
+
+  clampBall(b);
+
+  if(boxesOverlap(b,t))beginSnakeHold(b,t,'skill');
+  return true;
+ }
+
+ if(g.phase==='hold'){
+  t.heldBy=b;
+  b.vx=0;b.vy=0;
+  t.vx=0;t.vy=0;
+
+  g.elapsed+=ms;
+
+  const duration=g.kind==='tail'
+   ?SNAKE_TAIL_DURATION
+   :SNAKE_SKILL_DURATION;
+
+  /* 꼬리 휘감기는 지속 시간 동안 피해가 없다가,
+     1.5초가 끝나는 순간 5 피해를 한 번만 적용 */
+  if(g.elapsed>=duration){
+   if(g.kind==='tail'){
+    hurt(t,SNAKE_TAIL_DAMAGE);
+    addEffect(t.x,t.y,'#65d7b7');
+    sound(210,.1,'triangle',.035);
+   }
+
+   /* 구속 해제 */
+   if(t.heldBy===b)t.heldBy=null;
+
+   const dx=t.x-b.x,dy=t.y-b.y;
+   const d=Math.hypot(dx,dy)||1;
+
+   b.vx=-dy/d*SPEED;
+   b.vy=dx/d*SPEED;
+   t.vx=dy/d*SPEED;
+   t.vy=-dx/d*SPEED;
+
+   g.phase='release';
+   g.elapsed=0;
+
+   sound(440,.1,'sine',.025);
+  }
+
+  return true;
+ }
+
+ if(g.phase==='release'){
+  g.elapsed+=ms;
+
+  if(g.elapsed>=SNAKE_TAIL_FADE){
+   b.grapple=null;
+  }
+
+  return true;
+ }
+
+ return false;
 }
 
 function updateBite(b,dt){
@@ -507,62 +485,51 @@ function updateBite(b,dt){
 
  if(bite.phase==='recover'){
   bite.timer-=dt;
-
-  b.vx=0;
-  b.vy=0;
+  b.vx=0;b.vy=0;
 
   if(bite.timer<=0){
+   /* 문어가 물고 있던 상대의 공격 제한 해제 */
+   if(bite.target.heldBy===b){
+    bite.target.heldBy=null;
+
+    const dx=bite.target.x-b.x;
+    const dy=bite.target.y-b.y;
+    const d=Math.hypot(dx,dy)||1;
+
+    bite.target.vx=dy/d*SPEED;
+    bite.target.vy=-dx/d*SPEED;
+   }
+
    b.bite=null;
 
-   const dx=bite.target.x-b.x;
-   const dy=bite.target.y-b.y;
+   const dx=bite.target.x-b.x,dy=bite.target.y-b.y;
    const d=Math.hypot(dx,dy)||1;
-
    b.vx=dx/d*SPEED;
    b.vy=dy/d*SPEED;
   }
-
   return true;
  }
 
  const target=bite.target;
 
- const dx=target.x-b.x;
- const dy=target.y-b.y;
+ if(boxesOverlap(b,target)){
+  landBite(b,target);
+  return true;
+ }
+
+ const dx=target.x-b.x,dy=target.y-b.y;
  const distance=Math.hypot(dx,dy)||1;
-
- const targetRadius=target.type==='dummy'?68:RADIUS;
- const contactDistance=RADIUS+targetRadius-5;
-
- if(distance<=contactDistance+3){
-  landBite(b,target);
-  return true;
- }
-
- const nx=dx/distance;
- const ny=dy/distance;
+ const nx=dx/distance,ny=dy/distance;
  const step=BITE_SPEED*dt;
-
- if(distance-step<=contactDistance){
-  b.x=target.x-nx*contactDistance;
-  b.y=target.y-ny*contactDistance;
-
-  landBite(b,target);
-  return true;
- }
 
  b.x+=nx*step;
  b.y+=ny*step;
-
- b.x=Math.max(WALL+RADIUS/2,
-  Math.min(SIZE-WALL-RADIUS/2,b.x));
-
- b.y=Math.max(WALL+RADIUS/2,
-  Math.min(SIZE-WALL-RADIUS/2,b.y));
-
  b.vx=nx*BITE_SPEED;
  b.vy=ny*BITE_SPEED;
 
+ clampBall(b);
+
+ if(boxesOverlap(b,target))landBite(b,target);
  return true;
 }
 
@@ -570,66 +537,66 @@ function landBite(attacker,target){
  if(!attacker.bite||attacker.bite.phase!=='charge')return;
 
  hurt(target,BITE_DAMAGE);
-
- addPoison(
-  target,
-  POISON_DAMAGE,
-  POISON_COUNT,
-  POISON_INTERVAL
- );
-
+ addPoison(target,POISON_DAMAGE,POISON_COUNT,POISON_INTERVAL);
  addEffect(target.x,target.y,'#8dff53');
+
+ /* 문어가 물고 있는 동안 상대 공격 차단 */
+ target.heldBy=attacker;
+ target.vx=0;
+ target.vy=0;
 
  sound(160,.16,'sawtooth',.045);
  sound(90,.12,'triangle',.025);
 
- document.getElementById('message').textContent=
-  attacker.player+'P · 맹독 물기 적중!';
-
+ document.getElementById('message').textContent=attacker.player+'P · 맹독 물기 적중!';
  attacker.bite.phase='recover';
  attacker.bite.timer=16;
 }
 
 function collide(a,b){
- const dx=b.x-a.x;
- const dy=b.y-a.y;
- const dist=Math.hypot(dx,dy)||.001;
+ if(a.heldBy||b.heldBy)return;
 
- const minDist=RADIUS*2;
+ const dx=b.x-a.x,dy=b.y-a.y;
+ const overlapX=RADIUS*2-Math.abs(dx);
+ const overlapY=RADIUS*2-Math.abs(dy);
 
- if(dist>=minDist)return;
+ if(overlapX<=0||overlapY<=0)return;
 
- const nx=dx/dist;
- const ny=dy/dist;
- const overlap=minDist-dist;
+ if(overlapX<overlapY){
+  const direction=dx>=0?1:-1;
+  const push=overlapX/2;
+  a.x-=direction*push;
+  b.x+=direction*push;
 
- a.x-=nx*overlap/2;
- a.y-=ny*overlap/2;
+  const relative=(b.vx-a.vx)*direction;
 
- b.x+=nx*overlap/2;
- b.y+=ny*overlap/2;
+  if(relative<0){
+   const impulse=relative*.92;
+   a.vx+=impulse*direction;
+   b.vx-=impulse*direction;
+  }
+ }else{
+  const direction=dy>=0?1:-1;
+  const push=overlapY/2;
+  a.y-=direction*push;
+  b.y+=direction*push;
 
- const relative=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+  const relative=(b.vy-a.vy)*direction;
 
- if(relative<0){
-  const impulse=relative*.92;
-
-  a.vx+=impulse*nx;
-  a.vy+=impulse*ny;
-
-  b.vx-=impulse*nx;
-  b.vy-=impulse*ny;
+  if(relative<0){
+   const impulse=relative*.92;
+   a.vy+=impulse*direction;
+   b.vy-=impulse*direction;
+  }
  }
 
  normalize(a);
  normalize(b);
-
  sound(115,.07,'triangle',.018);
 }
 
 function normalize(b){
  const speed=Math.hypot(b.vx,b.vy)||1;
-
  b.vx=b.vx/speed*SPEED;
  b.vy=b.vy/speed*SPEED;
 }
@@ -637,38 +604,12 @@ function normalize(b){
 function moveBall(b,dt){
  b.x+=b.vx*dt;
  b.y+=b.vy*dt;
-
- if(b.x<WALL+RADIUS/2){
-  b.x=WALL+RADIUS/2;
-  b.vx=Math.abs(b.vx);
-  sound(130,.04,'sine',.012);
- }
-
- if(b.x>SIZE-WALL-RADIUS/2){
-  b.x=SIZE-WALL-RADIUS/2;
-  b.vx=-Math.abs(b.vx);
-  sound(130,.04,'sine',.012);
- }
-
- if(b.y<WALL+RADIUS/2){
-  b.y=WALL+RADIUS/2;
-  b.vy=Math.abs(b.vy);
-  sound(130,.04,'sine',.012);
- }
-
- if(b.y>SIZE-WALL-RADIUS/2){
-  b.y=SIZE-WALL-RADIUS/2;
-  b.vy=-Math.abs(b.vy);
-  sound(130,.04,'sine',.012);
- }
-
+ clampBall(b);
  if(b.flash>0)b.flash--;
 }
 
-/* 독 침의 소멸 시작 */
 function fadeShot(s,now){
  if(s.fading)return;
-
  s.fading=true;
  s.fadeStart=now;
 }
@@ -678,29 +619,35 @@ function loop(frame){
 
  const dt=Math.min((frame-lastFrame)/16.67,2);
  lastFrame=frame;
-
  const now=Date.now();
 
  balls.forEach(b=>{
-  const biting=updateBite(b,dt);
+  let busy=false;
 
-  if(!biting)moveBall(b,dt);
+  /* 붙잡힌 동안에는 진행 중인 공격 동작도 정지 */
+  if(b.heldBy){
+   busy=true;
+  }else{
+   if(b.type==='snake')busy=updateSnakeGrapple(b,dt);
+   if(!busy&&b.type==='oct')busy=updateBite(b,dt);
+  }
+
+  if(!busy&&!b.heldBy)moveBall(b,dt);
 
   b.poisons=b.poisons.filter(p=>{
    if(now>=p.at){
     hurt(b,p.amount);
     addEffect(b.x,b.y,'#a6ed58');
     sound(280,.07,'sine',.035);
-
     return false;
    }
-
    return true;
   });
  });
 
  if(balls.length===2){
-  if(!balls[0].bite&&!balls[1].bite){
+  if(!balls[0].bite&&!balls[1].bite&&
+     !balls[0].grapple&&!balls[1].grapple){
    collide(balls[0],balls[1]);
   }
 
@@ -708,24 +655,18 @@ function loop(frame){
   attack(balls[1],balls[0],now);
  }
 
- /* 투사체 이동 및 충돌 */
  shots=shots.filter(s=>{
-  if(s.fading){
-   return now-s.fadeStart<SHOT_FADE_DURATION;
-  }
+  if(s.fading)return now-s.fadeStart<SHOT_FADE_DURATION;
 
   s.x+=s.vx*dt;
   s.y+=s.vy*dt;
-
   s.life--;
 
-  if(Math.hypot(s.target.x-s.x,s.target.y-s.y)<RADIUS*.65){
+  if(shotHitsBox(s,s.target)){
    hurt(s.target,10);
    addPoison(s.target,5,1,500);
    addEffect(s.target.x,s.target.y);
-
    sound(230,.08,'triangle',.03);
-
    fadeShot(s,now);
    return true;
   }
@@ -741,14 +682,12 @@ function loop(frame){
  draw();
  updateStatus();
 
- const dead=balls.find(b=>b.type==='oct'&&b.hp<=0);
+ const dead=balls.find(b=>b.type!=='dummy'&&b.hp<=0);
 
  if(dead){
   running=false;
-
-  document.getElementById('message').textContent=
-   (dead.player===1?'2P':'1P')+' 승리!';
-
+  const winner=balls.find(b=>b!==dead);
+  document.getElementById('message').textContent=winner.player+'P 승리!';
   sound(190,.35,'triangle');
   return;
  }
@@ -756,125 +695,283 @@ function loop(frame){
  raf=requestAnimationFrame(loop);
 }
 
+function roundedSquarePath(x,y,size,radius){
+ const r=Math.min(radius,size/2);
+
+ ctx.beginPath();
+ ctx.moveTo(x+r,y);
+ ctx.lineTo(x+size-r,y);
+ ctx.quadraticCurveTo(x+size,y,x+size,y+r);
+ ctx.lineTo(x+size,y+size-r);
+ ctx.quadraticCurveTo(x+size,y+size,x+size-r,y+size);
+ ctx.lineTo(x+r,y+size);
+ ctx.quadraticCurveTo(x,y+size,x,y+size-r);
+ ctx.lineTo(x,y+r);
+ ctx.quadraticCurveTo(x,y,x+r,y);
+ ctx.closePath();
+}
+
+/* 바다뱀 본체 */
+function drawSnakeBody(b){
+ const x=-RADIUS,y=-RADIUS,size=RADIUS*2;
+
+ ctx.save();
+ roundedSquarePath(x,y,size,CORNER);
+
+ const grad=ctx.createLinearGradient(-60,-65,65,65);
+ grad.addColorStop(0,'#65e0c4');
+ grad.addColorStop(.5,'#36bca7');
+ grad.addColorStop(1,'#14776e');
+
+ ctx.fillStyle=grad;
+ ctx.fill();
+
+ ctx.strokeStyle='#145f5c';
+ ctx.lineWidth=5;
+ ctx.stroke();
+
+ if(b.flash>0){
+  ctx.globalAlpha=.35;
+  roundedSquarePath(x,y,size,CORNER);
+  ctx.fillStyle='white';
+  ctx.fill();
+ }
+
+ ctx.restore();
+}
+
+/* 꼬리의 등장 및 퇴장 투명도 계산 */
+function getTailAlpha(g){
+ if(g.phase==='swing'){
+  return Math.min(g.elapsed/SNAKE_TAIL_FADE,1);
+ }
+
+ if(g.phase==='hold'){
+  return 1;
+ }
+
+ if(g.phase==='release'){
+  return Math.max(0,1-g.elapsed/SNAKE_TAIL_FADE);
+ }
+
+ return 0;
+}
+
+/* 꼬리 회전 및 실패 후 퇴장 */
+function drawTailSwing(b){
+ const g=b.grapple;
+ if(!g||g.kind!=='tail')return;
+
+ const isSwing=g.phase==='swing';
+ const isMissFade=g.phase==='release'&&!g.caught;
+
+ if(!isSwing&&!isMissFade)return;
+
+ const progress=Math.min(g.elapsed/SNAKE_TAIL_SWING_DURATION,1);
+ const angle=g.angle;
+ const wave=isSwing?Math.sin(progress*Math.PI*4)*8:0;
+ const length=SNAKE_TAIL_LENGTH;
+ const alpha=getTailAlpha(g);
+
+ ctx.save();
+ ctx.globalAlpha=alpha;
+
+ /* 꼬리 시작점은 항상 바다뱀 네모의 정중앙 */
+ ctx.translate(b.x,b.y);
+ ctx.rotate(angle);
+
+ ctx.lineCap='round';
+ ctx.lineJoin='round';
+
+ ctx.beginPath();
+ ctx.moveTo(0,0);
+ ctx.quadraticCurveTo(length*.48,-length*.23+wave,length,0);
+ ctx.strokeStyle='#145f5c';
+ ctx.lineWidth=25;
+ ctx.stroke();
+
+ ctx.beginPath();
+ ctx.moveTo(0,0);
+ ctx.quadraticCurveTo(length*.48,-length*.23+wave,length,0);
+ ctx.strokeStyle='#55d7b7';
+ ctx.lineWidth=16;
+ ctx.stroke();
+
+ ctx.beginPath();
+ ctx.arc(length,0,8,0,Math.PI*2);
+ ctx.fillStyle='#79e8c8';
+ ctx.fill();
+
+ ctx.restore();
+}
+
+/* 실제 포획 성공 시에만 상대 몸에 감기는 줄 텍스처 */
+function drawWrappedTexture(b){
+ const g=b.grapple;
+ if(!g||g.kind!=='tail')return;
+
+ if(!g.caught)return;
+ if(g.phase!=='hold'&&g.phase!=='release')return;
+
+ const t=g.target;
+ const alpha=getTailAlpha(g);
+
+ ctx.save();
+ ctx.globalAlpha=alpha;
+ ctx.translate(t.x,t.y);
+
+ /* 회전 없이 항상 가로 방향 */
+ ctx.beginPath();
+ ctx.roundRect(-RADIUS,-RADIUS,RADIUS*2,RADIUS*2,CORNER);
+ ctx.clip();
+
+ ctx.lineCap='round';
+ ctx.lineJoin='round';
+
+ for(let i=-1;i<=1;i++){
+  const yy=i*39;
+
+  ctx.beginPath();
+  ctx.moveTo(-RADIUS-15,yy);
+  ctx.bezierCurveTo(-45,yy-12,45,yy+12,RADIUS+15,yy);
+  ctx.strokeStyle='#145f5c';
+  ctx.lineWidth=19;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(-RADIUS-15,yy);
+  ctx.bezierCurveTo(-45,yy-12,45,yy+12,RADIUS+15,yy);
+  ctx.strokeStyle='#55d7b7';
+  ctx.lineWidth=11;
+  ctx.stroke();
+ }
+
+ ctx.restore();
+}
+
+/* 실제 포획 성공 시에만 연결선 표시 */
+function drawTailConnector(b){
+ const g=b.grapple;
+ if(!g||g.kind!=='tail')return;
+
+ if(!g.caught)return;
+ if(g.phase!=='hold'&&g.phase!=='release')return;
+
+ const t=g.target;
+ const alpha=getTailAlpha(g);
+
+ ctx.save();
+ ctx.globalAlpha=alpha;
+ ctx.lineCap='round';
+ ctx.lineJoin='round';
+
+ /* 연결선도 네모의 정중앙에서 시작 */
+ ctx.beginPath();
+ ctx.moveTo(b.x,b.y);
+ ctx.quadraticCurveTo(
+  (b.x+t.x)/2,
+  (b.y+t.y)/2-30,
+  t.x,t.y
+ );
+ ctx.strokeStyle='#145f5c';
+ ctx.lineWidth=20;
+ ctx.stroke();
+
+ ctx.beginPath();
+ ctx.moveTo(b.x,b.y);
+ ctx.quadraticCurveTo(
+  (b.x+t.x)/2,
+  (b.y+t.y)/2-30,
+  t.x,t.y
+ );
+ ctx.strokeStyle='#55d7b7';
+ ctx.lineWidth=12;
+ ctx.stroke();
+
+ ctx.restore();
+}
+
 function draw(){
  ctx.clearRect(0,0,SIZE,SIZE);
 
- /* 독 침 */
+ /* 독 침 투사체 */
  shots.forEach(s=>{
-  let alpha=1;
-  let scale=1;
+  let alpha=1,scale=1;
 
   if(s.fading){
-   const progress=Math.min(
-    (Date.now()-s.fadeStart)/SHOT_FADE_DURATION,1
-   );
-
+   const progress=Math.min((Date.now()-s.fadeStart)/SHOT_FADE_DURATION,1);
    alpha=1-progress;
    scale=1+progress*.8;
   }
 
   ctx.save();
-
   ctx.globalAlpha=alpha;
   ctx.translate(s.x,s.y);
   ctx.scale(scale,scale);
-
   ctx.shadowBlur=18;
   ctx.shadowColor='#8dff53';
   ctx.fillStyle='#b3ff69';
-
   ctx.beginPath();
   ctx.arc(0,0,10,0,Math.PI*2);
   ctx.fill();
-
   ctx.restore();
  });
 
- /* 충돌 및 독 효과 */
+ /* 공격 이펙트 */
  const now=Date.now();
 
  effects=effects.filter(e=>{
   const progress=(now-e.start)/e.duration;
-
   if(progress>=1)return false;
 
   ctx.save();
-
   ctx.globalAlpha=1-progress;
   ctx.strokeStyle=e.color;
   ctx.lineWidth=5*(1-progress)+1;
   ctx.shadowBlur=15;
   ctx.shadowColor=e.color;
-
   ctx.beginPath();
   ctx.arc(e.x,e.y,15+progress*48,0,Math.PI*2);
   ctx.stroke();
-
   ctx.restore();
 
   return true;
  });
 
- /* 캐릭터 */
+ /* 1단계: 일반 캐릭터와 상대 본체 그리기 */
  balls.forEach(b=>{
+  if(b.type==='snake')return;
+
   ctx.save();
   ctx.translate(b.x,b.y);
 
+  const size=RADIUS*2;
+  const x=-RADIUS,y=-RADIUS;
+
   if(b.type==='oct'){
-
-   const r=RADIUS;
-
    if(squid.complete&&squid.naturalWidth){
-
-    /*
-      문어 이미지 원형 클리핑
-      이미지 비율을 유지하면서 원 안에 채워 넣음
-    */
-
     ctx.save();
-
-    ctx.beginPath();
-    ctx.arc(0,0,r,0,Math.PI*2);
+    roundedSquarePath(x,y,size,CORNER);
     ctx.clip();
 
-    const iw=squid.naturalWidth;
-    const ih=squid.naturalHeight;
-
-    const scale=Math.max(
-     (r*2)/iw,
-     (r*2)/ih
-    );
-
-    const w=iw*scale;
-    const h=ih*scale;
+    const iw=squid.naturalWidth,ih=squid.naturalHeight;
+    const scale=Math.max(size/iw,size/ih);
+    const w=iw*scale,h=ih*scale;
 
     ctx.shadowBlur=b.flash?25:10;
     ctx.shadowColor=b.flash?'white':'#001b2b';
-
-    ctx.drawImage(
-     squid,
-     -w/2,
-     -h/2,
-     w,
-     h
-    );
-
+    ctx.drawImage(squid,-w/2,-h/2,w,h);
     ctx.restore();
 
-    /* 원형 테두리 */
-    ctx.beginPath();
-    ctx.arc(0,0,r,0,Math.PI*2);
+    roundedSquarePath(x,y,size,CORNER);
     ctx.strokeStyle='#75d9f5';
     ctx.lineWidth=3;
     ctx.shadowBlur=10;
     ctx.shadowColor='#168ebc';
     ctx.stroke();
-
    }else{
+    roundedSquarePath(x,y,size,CORNER);
     ctx.fillStyle='#0879a8';
-
-    ctx.beginPath();
-    ctx.arc(0,0,r,0,Math.PI*2);
     ctx.fill();
    }
 
@@ -882,23 +979,18 @@ function draw(){
     ctx.globalAlpha=.3;
     ctx.strokeStyle='#70eaff';
     ctx.lineWidth=5;
-
-    ctx.beginPath();
-    ctx.arc(0,0,103,0,Math.PI*2);
+    roundedSquarePath(-103,-103,206,32);
     ctx.stroke();
    }
 
   }else{
    const grad=ctx.createRadialGradient(-20,-23,5,0,0,76);
-
    grad.addColorStop(0,'#f0f0f0');
    grad.addColorStop(.55,'#999');
    grad.addColorStop(1,'#444');
 
+   roundedSquarePath(x,y,size,CORNER);
    ctx.fillStyle=grad;
-
-   ctx.beginPath();
-   ctx.arc(0,0,68,0,Math.PI*2);
    ctx.fill();
 
    ctx.strokeStyle='#ddd';
@@ -913,24 +1005,51 @@ function draw(){
   }
 
   ctx.restore();
+ });
 
+ /* 2단계: 꼬리와 포획 효과
+    상대 본체 위에, 바다뱀 본체 아래에 표시 */
+ balls.forEach(b=>{
+  if(b.type!=='snake'||!b.grapple)return;
+
+  const g=b.grapple;
+
+  if(g.phase==='swing'||(g.phase==='release'&&!g.caught)){
+   drawTailSwing(b);
+  }
+
+  if(g.kind==='tail'&&g.caught&&
+     (g.phase==='hold'||g.phase==='release')){
+   drawTailConnector(b);
+   drawWrappedTexture(b);
+  }
+ });
+
+ /* 3단계: 바다뱀 본체를 마지막에 그림 */
+ balls.forEach(b=>{
+  if(b.type!=='snake')return;
+
+  ctx.save();
+  ctx.translate(b.x,b.y);
+  drawSnakeBody(b);
+  ctx.restore();
+ });
+
+ /* 이름표 */
+ balls.forEach(b=>{
   ctx.fillStyle='white';
   ctx.font='bold 19px Arial';
   ctx.textAlign='center';
   ctx.shadowColor='#00121d';
   ctx.shadowBlur=6;
-
   ctx.fillText(b.player+'P',b.x,b.y-100);
-
   ctx.shadowBlur=0;
  });
 }
 
-/* 체력바 업데이트 */
 function updateStatus(){
  balls.forEach(b=>{
   const p=b.player;
-
   const fill=document.getElementById('hpFill'+p);
   const poison=document.getElementById('poisonFill'+p);
   const txt=document.getElementById('hpText'+p);
@@ -942,49 +1061,31 @@ function updateStatus(){
    return;
   }
 
-  const hpPercent=b.hp/150*100;
-
-  const pending=b.poisons.reduce(
-   (sum,x)=>sum+x.amount,0
-  );
-
-  const poisonPercent=Math.min(
-   pending/150*100,
-   hpPercent
-  );
+  const hpPercent=b.hp/b.maxHP*100;
+  const pending=b.poisons.reduce((sum,x)=>sum+x.amount,0);
+  const poisonPercent=Math.min(pending/b.maxHP*100,hpPercent);
 
   fill.style.width=hpPercent+'%';
-
   poison.style.left=(hpPercent-poisonPercent)+'%';
   poison.style.right='auto';
   poison.style.width=poisonPercent+'%';
 
-  txt.textContent=Math.ceil(b.hp)+' / 150';
+  txt.textContent=Math.ceil(b.hp)+' / '+b.maxHP;
  });
 }
 
 for(let p=1;p<=2;p++){
- document.getElementById('p'+p+'oct').onclick=
-  ()=>choose(p,'oct');
-
- document.getElementById('p'+p+'dummy').onclick=
-  ()=>choose(p,'dummy');
+ ['oct','snake','dummy'].forEach(type=>{
+  document.getElementById('p'+p+type).onclick=()=>choose(p,type);
+ });
 }
 
-document.getElementById('openSelectBtn').onclick=
- ()=>showPage('selectPage');
-
-document.getElementById('cancelSelectBtn').onclick=
- ()=>showPage('battlePage');
-
-document.getElementById('applySelectBtn').onclick=
- ()=>showPage('battlePage');
-
-document.getElementById('restartBtn').onclick=
- startBattle;
+document.getElementById('openSelectBtn').onclick=()=>showPage('selectPage');
+document.getElementById('cancelSelectBtn').onclick=()=>showPage('battlePage');
+document.getElementById('applySelectBtn').onclick=()=>showPage('battlePage');
+document.getElementById('restartBtn').onclick=startBattle;
 
 startBattle();
 </script>
-
 </body>
 </html>
