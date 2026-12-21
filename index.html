@@ -1,1 +1,396 @@
 
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ball Battle Simulator</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;background:#10131c;color:#fff;
+  font-family:Arial,"Noto Sans KR",sans-serif;
+  min-height:100vh;
+}
+button{font:inherit;cursor:pointer}
+header{
+  padding:18px 20px;text-align:center;
+  border-bottom:1px solid #292e3e;
+  background:#171b28;
+}
+header h1{margin:0;font-size:22px;letter-spacing:1px}
+header p{margin:7px 0 0;color:#8992a8;font-size:12px}
+main{max-width:900px;margin:auto;padding:24px 16px}
+.page{display:none}
+.page.active{display:block}
+h2{text-align:center;margin:8px 0 22px}
+.menu{
+  display:grid;gap:14px;max-width:420px;margin:50px auto;
+}
+.menu button{
+  padding:23px;border:1px solid #353d52;
+  border-radius:14px;background:#202638;color:white;
+  font-size:19px;font-weight:bold;
+}
+.menu button:hover,.choice:hover{background:#303b55}
+.sub{color:#9ba5bc;text-align:center;font-size:13px}
+.selection{
+  display:grid;grid-template-columns:1fr 1fr;gap:14px;
+}
+.player{
+  background:#1b2130;border:1px solid #343d52;
+  border-radius:14px;padding:15px;text-align:center;
+}
+.player h3{margin:0 0 12px}
+.preview{
+  width:95px;height:95px;border-radius:50%;
+  margin:12px auto;display:flex;align-items:center;
+  justify-content:center;font-size:42px;
+  background:#777;border:4px solid #a9a9a9;
+}
+.preview.octopus{background:#075b83;border-color:#31b9e8}
+.choice{
+  display:block;width:100%;margin-top:9px;padding:11px;
+  border-radius:9px;border:1px solid #414c65;
+  background:#252d40;color:white;
+}
+.choice.selected{border:2px solid #5ac9ff;background:#263e55}
+.info{font-size:12px;color:#aab4c8;line-height:1.7}
+.action-row{display:flex;gap:10px;justify-content:center;margin-top:22px}
+.action-row button{
+  padding:12px 22px;border:0;border-radius:9px;
+  background:#368bd2;color:white;font-weight:bold;
+}
+.action-row .back{background:#343b4c}
+#arena{
+  width:100%;aspect-ratio:1/1;display:block;
+  background:#111827;border:3px solid #414d66;
+  border-radius:22px;touch-action:manipulation;
+}
+.status{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0;
+}
+.status-card{
+  background:#1b2130;border-radius:10px;padding:12px;
+}
+.status-card strong{display:block;margin-bottom:7px}
+.bar{height:12px;background:#414858;border-radius:10px;overflow:hidden}
+.hp{height:100%;background:#49d17e;width:100%;transition:width .15s}
+.poison{height:100%;background:#78e45c;width:0}
+.bar-wrap{position:relative}
+.bar-wrap .hp{position:absolute;top:0;left:0;background:#d94b59}
+.bar-wrap .poison{position:absolute;top:0;left:0}
+.small{font-size:11px;color:#a9b2c4;margin-top:7px}
+#message{text-align:center;min-height:25px;color:#a9dfff;margin:12px}
+@media(max-width:520px){
+ main{padding:16px 10px}
+ .selection{gap:8px}
+ .player{padding:10px}
+ .preview{width:75px;height:75px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>⚔ BALL BATTLE SIMULATOR</h1>
+  <p>공들의 생존 전투 시뮬레이션</p>
+</header>
+
+<main>
+<section id="home" class="page active">
+  <div class="menu">
+    <button onclick="showPage('battle')">⚔ 전투 화면</button>
+    <button onclick="showPage('select')">🔵 볼 선택</button>
+  </div>
+  <p class="sub">볼을 선택하고 전투를 시작해 보세요.</p>
+</section>
+
+<section id="select" class="page">
+  <h2>볼 선택</h2>
+  <p class="sub">각 플레이어가 사용할 볼을 선택하세요.</p>
+  <div class="selection">
+    <div class="player">
+      <h3>1P</h3>
+      <div id="preview1" class="preview">●</div>
+      <div id="name1">회색 더미</div>
+      <button class="choice" id="p1oct" onclick="choose(1,'oct')">푸른고리문어</button>
+      <button class="choice selected" id="p1dummy" onclick="choose(1,'dummy')">회색 더미</button>
+    </div>
+    <div class="player">
+      <h3>2P</h3>
+      <div id="preview2" class="preview">●</div>
+      <div id="name2">회색 더미</div>
+      <button class="choice" id="p2oct" onclick="choose(2,'oct')">푸른고리문어</button>
+      <button class="choice selected" id="p2dummy" onclick="choose(2,'dummy')">회색 더미</button>
+    </div>
+  </div>
+  <div class="info" style="text-align:center;margin-top:18px">
+    푸른고리문어 · HP 150 · 독성 침 · 맹독 물기<br>
+    회색 더미 · 무한 체력 · 공격 없음
+  </div>
+  <div class="action-row">
+    <button class="back" onclick="showPage('home')">뒤로</button>
+    <button onclick="startBattle()">전투 시작</button>
+  </div>
+</section>
+
+<section id="battle" class="page">
+  <h2>전투 경기장</h2>
+  <div class="status">
+    <div class="status-card">
+      <strong>1P · <span id="label1">회색 더미</span></strong>
+      <div class="bar-wrap bar">
+        <div class="hp" id="hp1"></div>
+        <div class="poison" id="poison1"></div>
+      </div>
+      <div class="small" id="hptext1">무한 체력</div>
+    </div>
+    <div class="status-card">
+      <strong>2P · <span id="label2">회색 더미</span></strong>
+      <div class="bar-wrap bar">
+        <div class="hp" id="hp2"></div>
+        <div class="poison" id="poison2"></div>
+      </div>
+      <div class="small" id="hptext2">무한 체력</div>
+    </div>
+  </div>
+  <canvas id="arena" width="700" height="700"></canvas>
+  <div id="message">전투 준비 중</div>
+  <div class="action-row">
+    <button onclick="startBattle()">다시 시작</button>
+    <button class="back" onclick="showPage('select')">볼 선택</button>
+    <button class="back" onclick="showPage('home')">메인 화면</button>
+  </div>
+</section>
+</main>
+
+<script>
+const canvas=document.getElementById('arena');
+const ctx=canvas.getContext('2d');
+let picks={1:'dummy',2:'dummy'};
+let balls=[],projectiles=[],running=false,lastTime=0;
+let audioCtx=null;
+
+function sound(freq=400,duration=.08,type='sine',volume=.045){
+  try{
+    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended')audioCtx.resume();
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type=type;o.frequency.value=freq;
+    g.gain.setValueAtTime(volume,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);
+    o.connect(g);g.connect(audioCtx.destination);
+    o.start();o.stop(audioCtx.currentTime+duration);
+  }catch(e){}
+}
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id!=='battle')running=false;
+  if(id==='battle'&&!balls.length)startBattle();
+}
+
+function choose(player,type){
+  picks[player]=type;
+  const preview=document.getElementById('preview'+player);
+  preview.className='preview '+(type==='oct'?'octopus':'');
+  preview.textContent=type==='oct'?'🐙':'●';
+  document.getElementById('name'+player).textContent=
+    type==='oct'?'푸른고리문어':'회색 더미';
+  document.getElementById('p'+player+'oct').classList.toggle('selected',type==='oct');
+  document.getElementById('p'+player+'dummy').classList.toggle('selected',type==='dummy');
+}
+
+function makeBall(player,type){
+  return {
+    player,type,
+    x:player===1?180:520,y:player===1?350:350,
+    vx:player===1?2.1:-2.1,vy:player===1?1.5:-1.5,
+    hp:150,maxHp:150,
+    nextShot:Date.now()+2500,
+    nextBite:Date.now()+6000,
+    poison:[],
+    biteTicks:[],
+    flash:0
+  };
+}
+
+function startBattle(){
+  balls=[makeBall(1,picks[1]),makeBall(2,picks[2])];
+  projectiles=[];
+  running=true;
+  document.getElementById('message').textContent='3';
+  updateStatus();
+  let count=3;
+  const timer=setInterval(()=>{
+    if(!running){clearInterval(timer);return;}
+    count--;
+    if(count>0){
+      document.getElementById('message').textContent=count;
+      sound(350+count*70,.12);
+    }else{
+      clearInterval(timer);
+      document.getElementById('message').textContent='전투 시작!';
+      sound(700,.2);
+    }
+  },700);
+  lastTime=performance.now();
+  requestAnimationFrame(loop);
+}
+
+function damage(target,amount){
+  if(target.type==='dummy')return;
+  target.hp=Math.max(0,target.hp-amount);
+  target.flash=8;
+}
+
+function addPoison(target,amount,count,interval){
+  for(let i=1;i<=count;i++){
+    target.poison.push({time:Date.now()+i*interval,amount});
+  }
+}
+
+function attack(attacker,target,now){
+  if(attacker.type!=='oct')return;
+  const dx=target.x-attacker.x,dy=target.y-attacker.y;
+  const dist=Math.hypot(dx,dy);
+
+  if(now>=attacker.nextShot){
+    attacker.nextShot=now+7000;
+    const len=Math.max(1,dist);
+    projectiles.push({
+      x:attacker.x,y:attacker.y,
+      vx:dx/len*5.5,vy:dy/len*5.5,
+      target:target,life:100
+    });
+    sound(620,.09,'triangle');
+  }
+
+  if(now>=attacker.nextBite&&dist<230){
+    attacker.nextBite=now+16000;
+    damage(target,10);
+    addPoison(target,5,4,650);
+    target.flash=12;
+    sound(170,.15,'sawtooth');
+    document.getElementById('message').textContent=
+      attacker.player+'P 맹독 물기 발동!';
+  }
+}
+
+function loop(time){
+  if(!running)return;
+  const now=Date.now();
+  const dt=Math.min((time-lastTime)/16.67,2);
+  lastTime=time;
+
+  balls.forEach(b=>{
+    b.x+=b.vx*dt;b.y+=b.vy*dt;
+    if(b.x<55||b.x>645)b.vx*=-1;
+    if(b.y<55||b.y>645)b.vy*=-1;
+    b.x=Math.max(45,Math.min(655,b.x));
+    b.y=Math.max(45,Math.min(655,b.y));
+    if(b.flash>0)b.flash--;
+    b.poison=b.poison.filter(p=>{
+      if(now>=p.time){
+        damage(b,p.amount);
+        sound(280,.07,'sine',.025);
+        return false;
+      }
+      return true;
+    });
+  });
+
+  if(balls.length===2){
+    attack(balls[0],balls[1],now);
+    attack(balls[1],balls[0],now);
+  }
+
+  projectiles=projectiles.filter(p=>{
+    p.x+=p.vx*dt;p.y+=p.vy*dt;p.life--;
+    const d=Math.hypot(p.target.x-p.x,p.target.y-p.y);
+    if(d<27){
+      damage(p.target,10);
+      addPoison(p.target,5,1,500);
+      sound(220,.1,'triangle');
+      return false;
+    }
+    return p.life>0&&p.x>0&&p.x<700&&p.y>0&&p.y<700;
+  });
+
+  draw();
+  updateStatus();
+
+  const dead=balls.find(b=>b.type!=='dummy'&&b.hp<=0);
+  if(dead){
+    running=false;
+    document.getElementById('message').textContent=
+      (dead.player===1?'2P':'1P')+' 승리!';
+    sound(180,.4,'triangle');
+    return;
+  }
+  requestAnimationFrame(loop);
+}
+
+function draw(){
+  ctx.clearRect(0,0,700,700);
+  ctx.fillStyle='#151e2e';ctx.fillRect(0,0,700,700);
+  ctx.strokeStyle='#29374e';ctx.lineWidth=1;
+  for(let i=50;i<700;i+=50){
+    ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,700);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(700,i);ctx.stroke();
+  }
+  ctx.strokeStyle='#64728e';ctx.lineWidth=5;
+  ctx.beginPath();ctx.roundRect(12,12,676,676,28);ctx.stroke();
+
+  projectiles.forEach(p=>{
+    ctx.fillStyle='#8bff57';
+    ctx.beginPath();ctx.arc(p.x,p.y,8,0,Math.PI*2);ctx.fill();
+    ctx.shadowBlur=12;ctx.shadowColor='#78ff45';ctx.fill();ctx.shadowBlur=0;
+  });
+
+  balls.forEach(b=>{
+    const dummy=b.type==='dummy';
+    ctx.save();
+    ctx.shadowBlur=b.flash?24:12;
+    ctx.shadowColor=dummy?'#aaa':'#13caff';
+    ctx.fillStyle=dummy?'#777':(b.flash?'#b7f4ff':'#0879a8');
+    ctx.beginPath();ctx.arc(b.x,b.y,27,0,Math.PI*2);ctx.fill();
+    ctx.lineWidth=4;ctx.strokeStyle=dummy?'#bcbcbc':'#47d7ff';ctx.stroke();
+    ctx.shadowBlur=0;
+    if(!dummy){
+      for(let i=0;i<8;i++){
+        const a=i*Math.PI/4;
+        ctx.fillStyle='#9affcf';
+        ctx.beginPath();
+        ctx.arc(b.x+Math.cos(a)*17,b.y+Math.sin(a)*17,4,0,Math.PI*2);
+        ctx.fill();
+      }
+    }else{
+      ctx.fillStyle='#eee';ctx.font='bold 19px Arial';
+      ctx.textAlign='center';ctx.fillText('?',b.x,b.y+7);
+    }
+    ctx.fillStyle='white';ctx.font='bold 14px Arial';
+    ctx.textAlign='center';ctx.fillText(b.player+'P',b.x,b.y-39);
+    ctx.restore();
+  });
+}
+
+function updateStatus(){
+  balls.forEach(b=>{
+    const n=b.player;
+    document.getElementById('label'+n).textContent=
+      b.type==='oct'?'푸른고리문어':'회색 더미';
+    document.getElementById('hptext'+n).textContent=
+      b.type==='dummy'?'무한 체력':
+      Math.ceil(b.hp)+' / 150 HP';
+    document.getElementById('hp'+n).style.width=
+      b.type==='dummy'?'100%':(b.hp/150*100)+'%';
+    const pending=b.poison.reduce((sum,p)=>sum+p.amount,0);
+    document.getElementById('poison'+n).style.width=
+      b.type==='dummy'?'0%':(pending/150*100)+'%';
+  });
+}
+</script>
+</body>
+</html>
