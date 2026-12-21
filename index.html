@@ -7,18 +7,66 @@
 <title>Ball Battle Simulator</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0d1722;color:white;font-family:Arial,"Noto Sans KR",sans-serif}
-header{text-align:center;padding:16px;background:#101e2b;border-bottom:1px solid #345064}
+
+body{
+ margin:0;
+ min-height:100vh;
+ background:
+ linear-gradient(rgba(5,20,35,.48),rgba(5,20,35,.48)),
+ url('05265edc59c742aed5d29641b97fde10.jpg') center center/cover fixed;
+ color:white;
+ font-family:Arial,"Noto Sans KR",sans-serif;
+}
+
+header{
+ text-align:center;
+ padding:16px;
+ background:rgba(16,30,43,.72);
+ border-bottom:1px solid rgba(100,150,180,.4);
+ backdrop-filter:blur(5px);
+}
+
 header h1{margin:0;font-size:22px}
 header p{margin:5px 0 0;color:#9db4c6;font-size:12px}
+
 main{width:min(850px,100%);margin:auto;padding:14px}
-.page{display:none}.page.active{display:block}
+.page{display:none}
+.page.active{display:block}
+
 h2{text-align:center;font-size:19px}
-.status{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.status-card{background:#172838;border:1px solid #345064;border-radius:12px;padding:10px}
+
+.status{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+ margin-bottom:12px;
+}
+
+.status-card{
+ background:rgba(23,40,56,.78);
+ border:1px solid rgba(100,145,170,.55);
+ border-radius:12px;
+ padding:10px;
+ backdrop-filter:blur(5px);
+}
+
 .status-name{font-size:13px;font-weight:bold;margin-bottom:7px}
-.healthbar{height:25px;background:#b83d49;border-radius:7px;overflow:hidden;position:relative}
-.health-fill{height:100%;width:100%;background:#35bd75;transition:width .12s}
+
+.healthbar{
+ height:25px;
+ background:#b83d49;
+ border-radius:7px;
+ overflow:hidden;
+ position:relative;
+}
+
+.health-fill{
+ height:100%;
+ width:100%;
+ background:#35bd75;
+ transition:width .12s;
+}
+
 .poison-fill{
  position:absolute;
  top:0;
@@ -30,7 +78,18 @@ h2{text-align:center;font-size:19px}
  pointer-events:none;
  transition:left .12s,width .12s;
 }
-.health-number{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:13px;text-shadow:0 1px 4px black}
+
+.health-number{
+ position:absolute;
+ inset:0;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-weight:bold;
+ font-size:13px;
+ text-shadow:0 1px 4px black;
+}
+
 .arena-wrap{
  width:min(700px,100%);
  aspect-ratio:1;
@@ -38,31 +97,111 @@ h2{text-align:center;font-size:19px}
  border:9px solid #d6e3e9;
  border-radius:27px;
  overflow:hidden;
- background:url('05265edc59c742aed5d29641b97fde10.jpg') center/cover;
+ background:rgba(5,20,35,.12);
  box-shadow:0 7px 24px #0008;
 }
-canvas{width:100%;height:100%;display:block;background:transparent}
-#message{text-align:center;min-height:28px;padding:10px;color:#bdeaff;font-weight:bold}
-.controls,.selection-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:12px}
-button{border:1px solid #52728b;border-radius:10px;padding:12px 18px;background:#1c4965;color:white;font-weight:bold;cursor:pointer}
-button.secondary{background:#263746}
-.selection-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.player-panel{background:#172838;border:1px solid #345064;border-radius:14px;padding:12px;text-align:center}
-.preview{height:155px;display:flex;align-items:center;justify-content:center}
-.preview img{width:190px;height:150px;object-fit:contain}
-.dummy-preview{width:105px;height:105px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#eee,#888 55%,#444);border:4px solid #ddd}
+
+canvas{
+ width:100%;
+ height:100%;
+ display:block;
+ background:transparent;
+}
+
+#message{
+ text-align:center;
+ min-height:28px;
+ padding:10px;
+ color:#bdeaff;
+ font-weight:bold;
+}
+
+.controls,.selection-actions{
+ display:flex;
+ justify-content:center;
+ gap:9px;
+ flex-wrap:wrap;
+ margin:12px;
+}
+
+button{
+ border:1px solid #52728b;
+ border-radius:10px;
+ padding:12px 18px;
+ background:#1c4965;
+ color:white;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+button.secondary{background:rgba(38,55,70,.9)}
+
+.selection-grid{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+}
+
+.player-panel{
+ background:rgba(23,40,56,.82);
+ border:1px solid rgba(100,145,170,.55);
+ border-radius:14px;
+ padding:12px;
+ text-align:center;
+ backdrop-filter:blur(5px);
+}
+
+.preview{
+ height:155px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+}
+
+.preview img{
+ width:190px;
+ height:150px;
+ object-fit:contain;
+}
+
+.dummy-preview{
+ width:105px;
+ height:105px;
+ border-radius:50%;
+ background:radial-gradient(circle at 30% 25%,#eee,#888 55%,#444);
+ border:4px solid #ddd;
+}
+
 .pick-name{font-size:13px;margin:5px}
-.pick-button{display:block;width:100%;margin-top:8px;background:#243b4d}
-.pick-button.selected{background:#245675;border:2px solid #61d0ff}
-.note{text-align:center;color:#9db4c6;font-size:12px}
+
+.pick-button{
+ display:block;
+ width:100%;
+ margin-top:8px;
+ background:rgba(36,59,77,.9);
+}
+
+.pick-button.selected{
+ background:#245675;
+ border:2px solid #61d0ff;
+}
+
+.note{
+ text-align:center;
+ color:#c1d5e2;
+ font-size:12px;
+}
+
 @media(max-width:480px){
  main{padding:10px 8px}
  .arena-wrap{border-width:7px;border-radius:22px}
  .preview{height:120px}
  .preview img{width:150px;height:120px}
+ body{background-attachment:scroll}
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -71,10 +210,12 @@ button.secondary{background:#263746}
 </header>
 
 <main>
+
 <section id="battlePage" class="page active">
 <h2>전투 화면</h2>
 
 <div class="status">
+
  <div class="status-card">
   <div class="status-name">1P · <span id="name1">푸른고리문어</span></div>
   <div class="healthbar">
@@ -83,6 +224,7 @@ button.secondary{background:#263746}
    <div class="health-number" id="hpText1">150 / 150</div>
   </div>
  </div>
+
  <div class="status-card">
   <div class="status-name">2P · <span id="name2">회색 더미</span></div>
   <div class="healthbar">
@@ -91,6 +233,7 @@ button.secondary{background:#263746}
    <div class="health-number" id="hpText2">∞</div>
   </div>
  </div>
+
 </div>
 
 <div class="arena-wrap">
@@ -98,17 +241,21 @@ button.secondary{background:#263746}
 </div>
 
 <div id="message">전투 준비 중</div>
+
 <div class="controls">
  <button class="secondary" id="restartBtn">전투 다시 시작</button>
  <button id="openSelectBtn">볼 선택</button>
 </div>
+
 </section>
 
 <section id="selectPage" class="page">
+
 <h2>볼 선택</h2>
 <p class="note">1P와 2P가 사용할 캐릭터를 선택하세요.</p>
 
 <div class="selection-grid">
+
  <div class="player-panel">
   <h3>1P</h3>
   <div class="preview" id="preview1">
@@ -128,19 +275,24 @@ button.secondary{background:#263746}
   <button class="pick-button" id="p2oct">푸른고리문어</button>
   <button class="pick-button selected" id="p2dummy">회색 더미</button>
  </div>
+
 </div>
 
 <p class="note">회색 더미는 공격하지 않으며 체력이 무한합니다.</p>
+
 <div class="selection-actions">
  <button class="secondary" id="cancelSelectBtn">돌아가기</button>
  <button id="applySelectBtn">선택 완료</button>
 </div>
+
 </section>
+
 </main>
 
 <script>
 const canvas=document.getElementById('arena');
 const ctx=canvas.getContext('2d');
+
 const squid=new Image();
 squid.src='Squid.png';
 
@@ -167,15 +319,21 @@ let audio=null;
 function sound(freq=400,duration=.08,wave='sine',volume=.035){
  try{
   audio=audio||new(window.AudioContext||window.webkitAudioContext)();
+
   if(audio.state==='suspended')audio.resume();
+
   const o=audio.createOscillator();
   const g=audio.createGain();
+
   o.type=wave;
   o.frequency.value=freq;
+
   g.gain.setValueAtTime(volume,audio.currentTime);
   g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);
+
   o.connect(g);
   g.connect(audio.destination);
+
   o.start();
   o.stop(audio.currentTime+duration);
  }catch(e){}
@@ -183,6 +341,7 @@ function sound(freq=400,duration=.08,wave='sine',volume=.035){
 
 function stopBattle(){
  running=false;
+
  if(raf)cancelAnimationFrame(raf);
  if(countdown)clearInterval(countdown);
 }
@@ -190,13 +349,17 @@ function stopBattle(){
 function showPage(id){
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
  document.getElementById(id).classList.add('active');
+
  if(id==='battlePage'){
   if(!running)startBattle();
- }else stopBattle();
+ }else{
+  stopBattle();
+ }
 }
 
 function makeBall(player,type){
  const angle=player===1?.6:3.7;
+
  return{
   player,type,
   x:player===1?190:510,
@@ -214,25 +377,36 @@ function makeBall(player,type){
 
 function startBattle(){
  stopBattle();
- balls=[makeBall(1,choices[1]),makeBall(2,choices[2])];
+
+ balls=[
+  makeBall(1,choices[1]),
+  makeBall(2,choices[2])
+ ];
+
  shots=[];
  effects=[];
+
  updateNames();
  updateStatus();
 
  let n=3;
+
  document.getElementById('message').textContent='3';
  running=true;
 
  countdown=setInterval(()=>{
   n--;
+
   if(n>0){
    document.getElementById('message').textContent=n;
    sound(400,.1);
   }else{
    clearInterval(countdown);
+
    document.getElementById('message').textContent='전투 시작!';
+
    sound(750,.2);
+
    lastFrame=performance.now();
    raf=requestAnimationFrame(loop);
   }
@@ -241,6 +415,7 @@ function startBattle(){
 
 function choose(p,type){
  choices[p]=type;
+
  document.getElementById('pickName'+p).textContent=
   type==='oct'?'푸른고리문어':'회색 더미';
 
@@ -262,12 +437,14 @@ function updateNames(){
 
 function hurt(target,amount){
  if(target.type==='dummy')return;
+
  target.hp=Math.max(0,target.hp-amount);
  target.flash=8;
 }
 
 function addPoison(target,amount,count,interval){
  if(target.type==='dummy')return;
+
  for(let i=1;i<=count;i++){
   target.poisons.push({
    at:Date.now()+i*interval,
@@ -277,7 +454,11 @@ function addPoison(target,amount,count,interval){
 }
 
 function addEffect(x,y,color='#a6ff52'){
- effects.push({x,y,color,start:Date.now(),duration:420});
+ effects.push({
+  x,y,color,
+  start:Date.now(),
+  duration:420
+ });
 }
 
 function attack(a,t,now){
@@ -289,6 +470,7 @@ function attack(a,t,now){
 
  if(now>=a.nextShot&&!a.bite){
   a.nextShot=now+7000;
+
   shots.push({
    x:a.x,y:a.y,
    vx:dx/distance*10,
@@ -298,14 +480,22 @@ function attack(a,t,now){
    fading:false,
    fadeStart:0
   });
+
   sound(650,.07,'triangle',.025);
  }
 
  if(now>=a.nextBite&&distance<BITE_RANGE&&!a.bite){
   a.nextBite=now+BITE_COOLDOWN;
-  a.bite={target:t,phase:'charge',timer:0};
+
+  a.bite={
+   target:t,
+   phase:'charge',
+   timer:0
+  };
+
   document.getElementById('message').textContent=
    a.player+'P · 맹독 물기 준비!';
+
   sound(200,.1,'sawtooth',.025);
  }
 }
@@ -317,24 +507,30 @@ function updateBite(b,dt){
 
  if(bite.phase==='recover'){
   bite.timer-=dt;
+
   b.vx=0;
   b.vy=0;
 
   if(bite.timer<=0){
    b.bite=null;
+
    const dx=bite.target.x-b.x;
    const dy=bite.target.y-b.y;
    const d=Math.hypot(dx,dy)||1;
+
    b.vx=dx/d*SPEED;
    b.vy=dy/d*SPEED;
   }
+
   return true;
  }
 
  const target=bite.target;
+
  const dx=target.x-b.x;
  const dy=target.y-b.y;
  const distance=Math.hypot(dx,dy)||1;
+
  const targetRadius=target.type==='dummy'?68:RADIUS;
  const contactDistance=RADIUS+targetRadius-5;
 
@@ -350,6 +546,7 @@ function updateBite(b,dt){
  if(distance-step<=contactDistance){
   b.x=target.x-nx*contactDistance;
   b.y=target.y-ny*contactDistance;
+
   landBite(b,target);
   return true;
  }
@@ -359,6 +556,7 @@ function updateBite(b,dt){
 
  b.x=Math.max(WALL+RADIUS/2,
   Math.min(SIZE-WALL-RADIUS/2,b.x));
+
  b.y=Math.max(WALL+RADIUS/2,
   Math.min(SIZE-WALL-RADIUS/2,b.y));
 
@@ -372,7 +570,14 @@ function landBite(attacker,target){
  if(!attacker.bite||attacker.bite.phase!=='charge')return;
 
  hurt(target,BITE_DAMAGE);
- addPoison(target,POISON_DAMAGE,POISON_COUNT,POISON_INTERVAL);
+
+ addPoison(
+  target,
+  POISON_DAMAGE,
+  POISON_COUNT,
+  POISON_INTERVAL
+ );
+
  addEffect(target.x,target.y,'#8dff53');
 
  sound(160,.16,'sawtooth',.045);
@@ -389,6 +594,7 @@ function collide(a,b){
  const dx=b.x-a.x;
  const dy=b.y-a.y;
  const dist=Math.hypot(dx,dy)||.001;
+
  const minDist=RADIUS*2;
 
  if(dist>=minDist)return;
@@ -399,6 +605,7 @@ function collide(a,b){
 
  a.x-=nx*overlap/2;
  a.y-=ny*overlap/2;
+
  b.x+=nx*overlap/2;
  b.y+=ny*overlap/2;
 
@@ -406,19 +613,23 @@ function collide(a,b){
 
  if(relative<0){
   const impulse=relative*.92;
+
   a.vx+=impulse*nx;
   a.vy+=impulse*ny;
+
   b.vx-=impulse*nx;
   b.vy-=impulse*ny;
  }
 
  normalize(a);
  normalize(b);
+
  sound(115,.07,'triangle',.018);
 }
 
 function normalize(b){
  const speed=Math.hypot(b.vx,b.vy)||1;
+
  b.vx=b.vx/speed*SPEED;
  b.vy=b.vy/speed*SPEED;
 }
@@ -432,16 +643,19 @@ function moveBall(b,dt){
   b.vx=Math.abs(b.vx);
   sound(130,.04,'sine',.012);
  }
+
  if(b.x>SIZE-WALL-RADIUS/2){
   b.x=SIZE-WALL-RADIUS/2;
   b.vx=-Math.abs(b.vx);
   sound(130,.04,'sine',.012);
  }
+
  if(b.y<WALL+RADIUS/2){
   b.y=WALL+RADIUS/2;
   b.vy=Math.abs(b.vy);
   sound(130,.04,'sine',.012);
  }
+
  if(b.y>SIZE-WALL-RADIUS/2){
   b.y=SIZE-WALL-RADIUS/2;
   b.vy=-Math.abs(b.vy);
@@ -454,6 +668,7 @@ function moveBall(b,dt){
 /* 독 침의 소멸 시작 */
 function fadeShot(s,now){
  if(s.fading)return;
+
  s.fading=true;
  s.fadeStart=now;
 }
@@ -463,6 +678,7 @@ function loop(frame){
 
  const dt=Math.min((frame-lastFrame)/16.67,2);
  lastFrame=frame;
+
  const now=Date.now();
 
  balls.forEach(b=>{
@@ -475,8 +691,10 @@ function loop(frame){
     hurt(b,p.amount);
     addEffect(b.x,b.y,'#a6ed58');
     sound(280,.07,'sine',.035);
+
     return false;
    }
+
    return true;
   });
  });
@@ -485,6 +703,7 @@ function loop(frame){
   if(!balls[0].bite&&!balls[1].bite){
    collide(balls[0],balls[1]);
   }
+
   attack(balls[0],balls[1],now);
   attack(balls[1],balls[0],now);
  }
@@ -497,12 +716,14 @@ function loop(frame){
 
   s.x+=s.vx*dt;
   s.y+=s.vy*dt;
+
   s.life--;
 
   if(Math.hypot(s.target.x-s.x,s.target.y-s.y)<RADIUS*.65){
    hurt(s.target,10);
    addPoison(s.target,5,1,500);
    addEffect(s.target.x,s.target.y);
+
    sound(230,.08,'triangle',.03);
 
    fadeShot(s,now);
@@ -521,10 +742,13 @@ function loop(frame){
  updateStatus();
 
  const dead=balls.find(b=>b.type==='oct'&&b.hp<=0);
+
  if(dead){
   running=false;
+
   document.getElementById('message').textContent=
    (dead.player===1?'2P':'1P')+' 승리!';
+
   sound(190,.35,'triangle');
   return;
  }
@@ -545,14 +769,12 @@ function draw(){
     (Date.now()-s.fadeStart)/SHOT_FADE_DURATION,1
    );
 
-   // 투명도는 서서히 감소
    alpha=1-progress;
-
-   // 크기가 커지면서 퍼지는 효과
    scale=1+progress*.8;
   }
 
   ctx.save();
+
   ctx.globalAlpha=alpha;
   ctx.translate(s.x,s.y);
   ctx.scale(scale,scale);
@@ -570,20 +792,26 @@ function draw(){
 
  /* 충돌 및 독 효과 */
  const now=Date.now();
+
  effects=effects.filter(e=>{
   const progress=(now-e.start)/e.duration;
+
   if(progress>=1)return false;
 
   ctx.save();
+
   ctx.globalAlpha=1-progress;
   ctx.strokeStyle=e.color;
   ctx.lineWidth=5*(1-progress)+1;
   ctx.shadowBlur=15;
   ctx.shadowColor=e.color;
+
   ctx.beginPath();
   ctx.arc(e.x,e.y,15+progress*48,0,Math.PI*2);
   ctx.stroke();
+
   ctx.restore();
+
   return true;
  });
 
@@ -598,9 +826,11 @@ function draw(){
    if(squid.complete&&squid.naturalWidth){
     ctx.shadowBlur=b.flash?25:10;
     ctx.shadowColor=b.flash?'white':'#001b2b';
+
     ctx.drawImage(squid,-w/2,-h/2,w,h);
    }else{
     ctx.fillStyle='#0879a8';
+
     ctx.beginPath();
     ctx.arc(0,0,65,0,Math.PI*2);
     ctx.fill();
@@ -610,22 +840,29 @@ function draw(){
     ctx.globalAlpha=.3;
     ctx.strokeStyle='#70eaff';
     ctx.lineWidth=5;
+
     ctx.beginPath();
     ctx.arc(0,0,103,0,Math.PI*2);
     ctx.stroke();
    }
+
   }else{
    const grad=ctx.createRadialGradient(-20,-23,5,0,0,76);
+
    grad.addColorStop(0,'#f0f0f0');
    grad.addColorStop(.55,'#999');
    grad.addColorStop(1,'#444');
+
    ctx.fillStyle=grad;
+
    ctx.beginPath();
    ctx.arc(0,0,68,0,Math.PI*2);
    ctx.fill();
+
    ctx.strokeStyle='#ddd';
    ctx.lineWidth=5;
    ctx.stroke();
+
    ctx.fillStyle='white';
    ctx.font='bold 39px Arial';
    ctx.textAlign='center';
@@ -640,7 +877,9 @@ function draw(){
   ctx.textAlign='center';
   ctx.shadowColor='#00121d';
   ctx.shadowBlur=6;
+
   ctx.fillText(b.player+'P',b.x,b.y-100);
+
   ctx.shadowBlur=0;
  });
 }
@@ -649,6 +888,7 @@ function draw(){
 function updateStatus(){
  balls.forEach(b=>{
   const p=b.player;
+
   const fill=document.getElementById('hpFill'+p);
   const poison=document.getElementById('poisonFill'+p);
   const txt=document.getElementById('hpText'+p);
@@ -661,12 +901,18 @@ function updateStatus(){
   }
 
   const hpPercent=b.hp/150*100;
-  const pending=b.poisons.reduce((sum,x)=>sum+x.amount,0);
-  const poisonPercent=Math.min(pending/150*100,hpPercent);
+
+  const pending=b.poisons.reduce(
+   (sum,x)=>sum+x.amount,0
+  );
+
+  const poisonPercent=Math.min(
+   pending/150*100,
+   hpPercent
+  );
 
   fill.style.width=hpPercent+'%';
 
-  // 현재 초록색 체력 영역의 오른쪽 끝에 독 표시
   poison.style.left=(hpPercent-poisonPercent)+'%';
   poison.style.right='auto';
   poison.style.width=poisonPercent+'%';
@@ -676,16 +922,27 @@ function updateStatus(){
 }
 
 for(let p=1;p<=2;p++){
- document.getElementById('p'+p+'oct').onclick=()=>choose(p,'oct');
- document.getElementById('p'+p+'dummy').onclick=()=>choose(p,'dummy');
+ document.getElementById('p'+p+'oct').onclick=
+  ()=>choose(p,'oct');
+
+ document.getElementById('p'+p+'dummy').onclick=
+  ()=>choose(p,'dummy');
 }
 
-document.getElementById('openSelectBtn').onclick=()=>showPage('selectPage');
-document.getElementById('cancelSelectBtn').onclick=()=>showPage('battlePage');
-document.getElementById('applySelectBtn').onclick=()=>showPage('battlePage');
-document.getElementById('restartBtn').onclick=startBattle;
+document.getElementById('openSelectBtn').onclick=
+ ()=>showPage('selectPage');
+
+document.getElementById('cancelSelectBtn').onclick=
+ ()=>showPage('battlePage');
+
+document.getElementById('applySelectBtn').onclick=
+ ()=>showPage('battlePage');
+
+document.getElementById('restartBtn').onclick=
+ startBattle;
 
 startBattle();
 </script>
+
 </body>
 </html>
