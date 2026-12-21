@@ -259,7 +259,7 @@ button.secondary{background:rgba(38,55,70,.9)}
  <div class="player-panel">
   <h3>1P</h3>
   <div class="preview" id="preview1">
-   <img src="Squid.png" alt="푸른고리문어">
+   <img src="file_00000000447881fa92eb83255ee507d3.png" alt="푸른고리문어">
   </div>
   <div class="pick-name" id="pickName1">푸른고리문어</div>
   <button class="pick-button selected" id="p1oct">푸른고리문어</button>
@@ -294,7 +294,7 @@ const canvas=document.getElementById('arena');
 const ctx=canvas.getContext('2d');
 
 const squid=new Image();
-squid.src='Squid.png';
+squid.src='file_00000000447881fa92eb83255ee507d3.png';
 
 const SIZE=700;
 const WALL=55;
@@ -421,7 +421,7 @@ function choose(p,type){
 
  document.getElementById('preview'+p).innerHTML=
   type==='oct'
-  ?'<img src="Squid.png" alt="푸른고리문어">'
+  ?'<img src="file_00000000447881fa92eb83255ee507d3.png" alt="푸른고리문어">'
   :'<div class="dummy-preview"></div>';
 
  document.getElementById('p'+p+'oct').classList.toggle('selected',type==='oct');
