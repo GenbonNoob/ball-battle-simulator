@@ -3,394 +3,689 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ball Battle Simulator</title>
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;background:#10131c;color:#fff;
-  font-family:Arial,"Noto Sans KR",sans-serif;
-  min-height:100vh;
+body{margin:0;background:#0d1722;color:white;font-family:Arial,"Noto Sans KR",sans-serif}
+header{text-align:center;padding:16px;background:#101e2b;border-bottom:1px solid #345064}
+header h1{margin:0;font-size:22px}
+header p{margin:5px 0 0;color:#9db4c6;font-size:12px}
+main{width:min(850px,100%);margin:auto;padding:14px}
+.page{display:none}.page.active{display:block}
+h2{text-align:center;font-size:19px}
+.status{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.status-card{background:#172838;border:1px solid #345064;border-radius:12px;padding:10px}
+.status-name{font-size:13px;font-weight:bold;margin-bottom:7px}
+.healthbar{height:25px;background:#b83d49;border-radius:7px;overflow:hidden;position:relative}
+.health-fill{height:100%;width:100%;background:#35bd75;transition:width .12s}
+.poison-fill{
+ position:absolute;
+ top:0;
+ left:0;
+ height:100%;
+ width:0;
+ background:#a6ed58;
+ opacity:.95;
+ pointer-events:none;
+ transition:left .12s,width .12s;
 }
-button{font:inherit;cursor:pointer}
-header{
-  padding:18px 20px;text-align:center;
-  border-bottom:1px solid #292e3e;
-  background:#171b28;
+.health-number{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:13px;text-shadow:0 1px 4px black}
+.arena-wrap{
+ width:min(700px,100%);
+ aspect-ratio:1;
+ margin:auto;
+ border:9px solid #d6e3e9;
+ border-radius:27px;
+ overflow:hidden;
+ background:url('05265edc59c742aed5d29641b97fde10.jpg') center/cover;
+ box-shadow:0 7px 24px #0008;
 }
-header h1{margin:0;font-size:22px;letter-spacing:1px}
-header p{margin:7px 0 0;color:#8992a8;font-size:12px}
-main{max-width:900px;margin:auto;padding:24px 16px}
-.page{display:none}
-.page.active{display:block}
-h2{text-align:center;margin:8px 0 22px}
-.menu{
-  display:grid;gap:14px;max-width:420px;margin:50px auto;
-}
-.menu button{
-  padding:23px;border:1px solid #353d52;
-  border-radius:14px;background:#202638;color:white;
-  font-size:19px;font-weight:bold;
-}
-.menu button:hover,.choice:hover{background:#303b55}
-.sub{color:#9ba5bc;text-align:center;font-size:13px}
-.selection{
-  display:grid;grid-template-columns:1fr 1fr;gap:14px;
-}
-.player{
-  background:#1b2130;border:1px solid #343d52;
-  border-radius:14px;padding:15px;text-align:center;
-}
-.player h3{margin:0 0 12px}
-.preview{
-  width:95px;height:95px;border-radius:50%;
-  margin:12px auto;display:flex;align-items:center;
-  justify-content:center;font-size:42px;
-  background:#777;border:4px solid #a9a9a9;
-}
-.preview.octopus{background:#075b83;border-color:#31b9e8}
-.choice{
-  display:block;width:100%;margin-top:9px;padding:11px;
-  border-radius:9px;border:1px solid #414c65;
-  background:#252d40;color:white;
-}
-.choice.selected{border:2px solid #5ac9ff;background:#263e55}
-.info{font-size:12px;color:#aab4c8;line-height:1.7}
-.action-row{display:flex;gap:10px;justify-content:center;margin-top:22px}
-.action-row button{
-  padding:12px 22px;border:0;border-radius:9px;
-  background:#368bd2;color:white;font-weight:bold;
-}
-.action-row .back{background:#343b4c}
-#arena{
-  width:100%;aspect-ratio:1/1;display:block;
-  background:#111827;border:3px solid #414d66;
-  border-radius:22px;touch-action:manipulation;
-}
-.status{
-  display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0;
-}
-.status-card{
-  background:#1b2130;border-radius:10px;padding:12px;
-}
-.status-card strong{display:block;margin-bottom:7px}
-.bar{height:12px;background:#414858;border-radius:10px;overflow:hidden}
-.hp{height:100%;background:#49d17e;width:100%;transition:width .15s}
-.poison{height:100%;background:#78e45c;width:0}
-.bar-wrap{position:relative}
-.bar-wrap .hp{position:absolute;top:0;left:0;background:#d94b59}
-.bar-wrap .poison{position:absolute;top:0;left:0}
-.small{font-size:11px;color:#a9b2c4;margin-top:7px}
-#message{text-align:center;min-height:25px;color:#a9dfff;margin:12px}
-@media(max-width:520px){
- main{padding:16px 10px}
- .selection{gap:8px}
- .player{padding:10px}
- .preview{width:75px;height:75px}
+canvas{width:100%;height:100%;display:block;background:transparent}
+#message{text-align:center;min-height:28px;padding:10px;color:#bdeaff;font-weight:bold}
+.controls,.selection-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:12px}
+button{border:1px solid #52728b;border-radius:10px;padding:12px 18px;background:#1c4965;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#263746}
+.selection-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.player-panel{background:#172838;border:1px solid #345064;border-radius:14px;padding:12px;text-align:center}
+.preview{height:155px;display:flex;align-items:center;justify-content:center}
+.preview img{width:190px;height:150px;object-fit:contain}
+.dummy-preview{width:105px;height:105px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#eee,#888 55%,#444);border:4px solid #ddd}
+.pick-name{font-size:13px;margin:5px}
+.pick-button{display:block;width:100%;margin-top:8px;background:#243b4d}
+.pick-button.selected{background:#245675;border:2px solid #61d0ff}
+.note{text-align:center;color:#9db4c6;font-size:12px}
+@media(max-width:480px){
+ main{padding:10px 8px}
+ .arena-wrap{border-width:7px;border-radius:22px}
+ .preview{height:120px}
+ .preview img{width:150px;height:120px}
 }
 </style>
 </head>
 <body>
+
 <header>
-  <h1>⚔ BALL BATTLE SIMULATOR</h1>
-  <p>공들의 생존 전투 시뮬레이션</p>
+<h1>⚔ BALL BATTLE SIMULATOR</h1>
+<p>수중 생존 전투 시뮬레이션</p>
 </header>
 
 <main>
-<section id="home" class="page active">
-  <div class="menu">
-    <button onclick="showPage('battle')">⚔ 전투 화면</button>
-    <button onclick="showPage('select')">🔵 볼 선택</button>
+<section id="battlePage" class="page active">
+<h2>전투 화면</h2>
+
+<div class="status">
+ <div class="status-card">
+  <div class="status-name">1P · <span id="name1">푸른고리문어</span></div>
+  <div class="healthbar">
+   <div class="health-fill" id="hpFill1"></div>
+   <div class="poison-fill" id="poisonFill1"></div>
+   <div class="health-number" id="hpText1">150 / 150</div>
   </div>
-  <p class="sub">볼을 선택하고 전투를 시작해 보세요.</p>
+ </div>
+ <div class="status-card">
+  <div class="status-name">2P · <span id="name2">회색 더미</span></div>
+  <div class="healthbar">
+   <div class="health-fill" id="hpFill2"></div>
+   <div class="poison-fill" id="poisonFill2"></div>
+   <div class="health-number" id="hpText2">∞</div>
+  </div>
+ </div>
+</div>
+
+<div class="arena-wrap">
+ <canvas id="arena" width="700" height="700"></canvas>
+</div>
+
+<div id="message">전투 준비 중</div>
+<div class="controls">
+ <button class="secondary" id="restartBtn">전투 다시 시작</button>
+ <button id="openSelectBtn">볼 선택</button>
+</div>
 </section>
 
-<section id="select" class="page">
-  <h2>볼 선택</h2>
-  <p class="sub">각 플레이어가 사용할 볼을 선택하세요.</p>
-  <div class="selection">
-    <div class="player">
-      <h3>1P</h3>
-      <div id="preview1" class="preview">●</div>
-      <div id="name1">회색 더미</div>
-      <button class="choice" id="p1oct" onclick="choose(1,'oct')">푸른고리문어</button>
-      <button class="choice selected" id="p1dummy" onclick="choose(1,'dummy')">회색 더미</button>
-    </div>
-    <div class="player">
-      <h3>2P</h3>
-      <div id="preview2" class="preview">●</div>
-      <div id="name2">회색 더미</div>
-      <button class="choice" id="p2oct" onclick="choose(2,'oct')">푸른고리문어</button>
-      <button class="choice selected" id="p2dummy" onclick="choose(2,'dummy')">회색 더미</button>
-    </div>
-  </div>
-  <div class="info" style="text-align:center;margin-top:18px">
-    푸른고리문어 · HP 150 · 독성 침 · 맹독 물기<br>
-    회색 더미 · 무한 체력 · 공격 없음
-  </div>
-  <div class="action-row">
-    <button class="back" onclick="showPage('home')">뒤로</button>
-    <button onclick="startBattle()">전투 시작</button>
-  </div>
-</section>
+<section id="selectPage" class="page">
+<h2>볼 선택</h2>
+<p class="note">1P와 2P가 사용할 캐릭터를 선택하세요.</p>
 
-<section id="battle" class="page">
-  <h2>전투 경기장</h2>
-  <div class="status">
-    <div class="status-card">
-      <strong>1P · <span id="label1">회색 더미</span></strong>
-      <div class="bar-wrap bar">
-        <div class="hp" id="hp1"></div>
-        <div class="poison" id="poison1"></div>
-      </div>
-      <div class="small" id="hptext1">무한 체력</div>
-    </div>
-    <div class="status-card">
-      <strong>2P · <span id="label2">회색 더미</span></strong>
-      <div class="bar-wrap bar">
-        <div class="hp" id="hp2"></div>
-        <div class="poison" id="poison2"></div>
-      </div>
-      <div class="small" id="hptext2">무한 체력</div>
-    </div>
+<div class="selection-grid">
+ <div class="player-panel">
+  <h3>1P</h3>
+  <div class="preview" id="preview1">
+   <img src="Squid.png" alt="푸른고리문어">
   </div>
-  <canvas id="arena" width="700" height="700"></canvas>
-  <div id="message">전투 준비 중</div>
-  <div class="action-row">
-    <button onclick="startBattle()">다시 시작</button>
-    <button class="back" onclick="showPage('select')">볼 선택</button>
-    <button class="back" onclick="showPage('home')">메인 화면</button>
+  <div class="pick-name" id="pickName1">푸른고리문어</div>
+  <button class="pick-button selected" id="p1oct">푸른고리문어</button>
+  <button class="pick-button" id="p1dummy">회색 더미</button>
+ </div>
+
+ <div class="player-panel">
+  <h3>2P</h3>
+  <div class="preview" id="preview2">
+   <div class="dummy-preview"></div>
   </div>
+  <div class="pick-name" id="pickName2">회색 더미</div>
+  <button class="pick-button" id="p2oct">푸른고리문어</button>
+  <button class="pick-button selected" id="p2dummy">회색 더미</button>
+ </div>
+</div>
+
+<p class="note">회색 더미는 공격하지 않으며 체력이 무한합니다.</p>
+<div class="selection-actions">
+ <button class="secondary" id="cancelSelectBtn">돌아가기</button>
+ <button id="applySelectBtn">선택 완료</button>
+</div>
 </section>
 </main>
 
 <script>
 const canvas=document.getElementById('arena');
 const ctx=canvas.getContext('2d');
-let picks={1:'dummy',2:'dummy'};
-let balls=[],projectiles=[],running=false,lastTime=0;
-let audioCtx=null;
+const squid=new Image();
+squid.src='Squid.png';
 
-function sound(freq=400,duration=.08,type='sine',volume=.045){
-  try{
-    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==='suspended')audioCtx.resume();
-    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
-    o.type=type;o.frequency.value=freq;
-    g.gain.setValueAtTime(volume,audioCtx.currentTime);
-    g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);
-    o.connect(g);g.connect(audioCtx.destination);
-    o.start();o.stop(audioCtx.currentTime+duration);
-  }catch(e){}
+const SIZE=700;
+const WALL=55;
+const SPEED=5.2;
+const RADIUS=76;
+
+const BITE_SPEED=15;
+const BITE_RANGE=320;
+const BITE_COOLDOWN=16000;
+const BITE_DAMAGE=10;
+const POISON_DAMAGE=5;
+const POISON_COUNT=4;
+const POISON_INTERVAL=650;
+
+const SHOT_FADE_DURATION=300;
+
+let choices={1:'oct',2:'dummy'};
+let balls=[],shots=[],effects=[];
+let running=false,raf=0,lastFrame=0,countdown=null;
+let audio=null;
+
+function sound(freq=400,duration=.08,wave='sine',volume=.035){
+ try{
+  audio=audio||new(window.AudioContext||window.webkitAudioContext)();
+  if(audio.state==='suspended')audio.resume();
+  const o=audio.createOscillator();
+  const g=audio.createGain();
+  o.type=wave;
+  o.frequency.value=freq;
+  g.gain.setValueAtTime(volume,audio.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);
+  o.connect(g);
+  g.connect(audio.destination);
+  o.start();
+  o.stop(audio.currentTime+duration);
+ }catch(e){}
+}
+
+function stopBattle(){
+ running=false;
+ if(raf)cancelAnimationFrame(raf);
+ if(countdown)clearInterval(countdown);
 }
 
 function showPage(id){
-  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  if(id!=='battle')running=false;
-  if(id==='battle'&&!balls.length)startBattle();
-}
-
-function choose(player,type){
-  picks[player]=type;
-  const preview=document.getElementById('preview'+player);
-  preview.className='preview '+(type==='oct'?'octopus':'');
-  preview.textContent=type==='oct'?'🐙':'●';
-  document.getElementById('name'+player).textContent=
-    type==='oct'?'푸른고리문어':'회색 더미';
-  document.getElementById('p'+player+'oct').classList.toggle('selected',type==='oct');
-  document.getElementById('p'+player+'dummy').classList.toggle('selected',type==='dummy');
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ if(id==='battlePage'){
+  if(!running)startBattle();
+ }else stopBattle();
 }
 
 function makeBall(player,type){
-  return {
-    player,type,
-    x:player===1?180:520,y:player===1?350:350,
-    vx:player===1?2.1:-2.1,vy:player===1?1.5:-1.5,
-    hp:150,maxHp:150,
-    nextShot:Date.now()+2500,
-    nextBite:Date.now()+6000,
-    poison:[],
-    biteTicks:[],
-    flash:0
-  };
+ const angle=player===1?.6:3.7;
+ return{
+  player,type,
+  x:player===1?190:510,
+  y:player===1?245:455,
+  vx:Math.cos(angle)*SPEED,
+  vy:Math.sin(angle)*SPEED,
+  hp:150,
+  poisons:[],
+  nextShot:Date.now()+1800,
+  nextBite:Date.now()+4500,
+  flash:0,
+  bite:null
+ };
 }
 
 function startBattle(){
-  balls=[makeBall(1,picks[1]),makeBall(2,picks[2])];
-  projectiles=[];
-  running=true;
-  document.getElementById('message').textContent='3';
-  updateStatus();
-  let count=3;
-  const timer=setInterval(()=>{
-    if(!running){clearInterval(timer);return;}
-    count--;
-    if(count>0){
-      document.getElementById('message').textContent=count;
-      sound(350+count*70,.12);
-    }else{
-      clearInterval(timer);
-      document.getElementById('message').textContent='전투 시작!';
-      sound(700,.2);
-    }
-  },700);
-  lastTime=performance.now();
-  requestAnimationFrame(loop);
+ stopBattle();
+ balls=[makeBall(1,choices[1]),makeBall(2,choices[2])];
+ shots=[];
+ effects=[];
+ updateNames();
+ updateStatus();
+
+ let n=3;
+ document.getElementById('message').textContent='3';
+ running=true;
+
+ countdown=setInterval(()=>{
+  n--;
+  if(n>0){
+   document.getElementById('message').textContent=n;
+   sound(400,.1);
+  }else{
+   clearInterval(countdown);
+   document.getElementById('message').textContent='전투 시작!';
+   sound(750,.2);
+   lastFrame=performance.now();
+   raf=requestAnimationFrame(loop);
+  }
+ },500);
 }
 
-function damage(target,amount){
-  if(target.type==='dummy')return;
-  target.hp=Math.max(0,target.hp-amount);
-  target.flash=8;
+function choose(p,type){
+ choices[p]=type;
+ document.getElementById('pickName'+p).textContent=
+  type==='oct'?'푸른고리문어':'회색 더미';
+
+ document.getElementById('preview'+p).innerHTML=
+  type==='oct'
+  ?'<img src="Squid.png" alt="푸른고리문어">'
+  :'<div class="dummy-preview"></div>';
+
+ document.getElementById('p'+p+'oct').classList.toggle('selected',type==='oct');
+ document.getElementById('p'+p+'dummy').classList.toggle('selected',type==='dummy');
+}
+
+function updateNames(){
+ for(let p=1;p<=2;p++){
+  document.getElementById('name'+p).textContent=
+   choices[p]==='oct'?'푸른고리문어':'회색 더미';
+ }
+}
+
+function hurt(target,amount){
+ if(target.type==='dummy')return;
+ target.hp=Math.max(0,target.hp-amount);
+ target.flash=8;
 }
 
 function addPoison(target,amount,count,interval){
-  for(let i=1;i<=count;i++){
-    target.poison.push({time:Date.now()+i*interval,amount});
-  }
+ if(target.type==='dummy')return;
+ for(let i=1;i<=count;i++){
+  target.poisons.push({
+   at:Date.now()+i*interval,
+   amount
+  });
+ }
 }
 
-function attack(attacker,target,now){
-  if(attacker.type!=='oct')return;
-  const dx=target.x-attacker.x,dy=target.y-attacker.y;
-  const dist=Math.hypot(dx,dy);
-
-  if(now>=attacker.nextShot){
-    attacker.nextShot=now+7000;
-    const len=Math.max(1,dist);
-    projectiles.push({
-      x:attacker.x,y:attacker.y,
-      vx:dx/len*5.5,vy:dy/len*5.5,
-      target:target,life:100
-    });
-    sound(620,.09,'triangle');
-  }
-
-  if(now>=attacker.nextBite&&dist<230){
-    attacker.nextBite=now+16000;
-    damage(target,10);
-    addPoison(target,5,4,650);
-    target.flash=12;
-    sound(170,.15,'sawtooth');
-    document.getElementById('message').textContent=
-      attacker.player+'P 맹독 물기 발동!';
-  }
+function addEffect(x,y,color='#a6ff52'){
+ effects.push({x,y,color,start:Date.now(),duration:420});
 }
 
-function loop(time){
-  if(!running)return;
-  const now=Date.now();
-  const dt=Math.min((time-lastTime)/16.67,2);
-  lastTime=time;
+function attack(a,t,now){
+ if(a.type!=='oct')return;
 
-  balls.forEach(b=>{
-    b.x+=b.vx*dt;b.y+=b.vy*dt;
-    if(b.x<55||b.x>645)b.vx*=-1;
-    if(b.y<55||b.y>645)b.vy*=-1;
-    b.x=Math.max(45,Math.min(655,b.x));
-    b.y=Math.max(45,Math.min(655,b.y));
-    if(b.flash>0)b.flash--;
-    b.poison=b.poison.filter(p=>{
-      if(now>=p.time){
-        damage(b,p.amount);
-        sound(280,.07,'sine',.025);
-        return false;
-      }
-      return true;
-    });
+ const dx=t.x-a.x;
+ const dy=t.y-a.y;
+ const distance=Math.hypot(dx,dy)||1;
+
+ if(now>=a.nextShot&&!a.bite){
+  a.nextShot=now+7000;
+  shots.push({
+   x:a.x,y:a.y,
+   vx:dx/distance*10,
+   vy:dy/distance*10,
+   target:t,
+   life:100,
+   fading:false,
+   fadeStart:0
   });
+  sound(650,.07,'triangle',.025);
+ }
 
-  if(balls.length===2){
-    attack(balls[0],balls[1],now);
-    attack(balls[1],balls[0],now);
+ if(now>=a.nextBite&&distance<BITE_RANGE&&!a.bite){
+  a.nextBite=now+BITE_COOLDOWN;
+  a.bite={target:t,phase:'charge',timer:0};
+  document.getElementById('message').textContent=
+   a.player+'P · 맹독 물기 준비!';
+  sound(200,.1,'sawtooth',.025);
+ }
+}
+
+function updateBite(b,dt){
+ if(!b.bite)return false;
+
+ const bite=b.bite;
+
+ if(bite.phase==='recover'){
+  bite.timer-=dt;
+  b.vx=0;
+  b.vy=0;
+
+  if(bite.timer<=0){
+   b.bite=null;
+   const dx=bite.target.x-b.x;
+   const dy=bite.target.y-b.y;
+   const d=Math.hypot(dx,dy)||1;
+   b.vx=dx/d*SPEED;
+   b.vy=dy/d*SPEED;
+  }
+  return true;
+ }
+
+ const target=bite.target;
+ const dx=target.x-b.x;
+ const dy=target.y-b.y;
+ const distance=Math.hypot(dx,dy)||1;
+ const targetRadius=target.type==='dummy'?68:RADIUS;
+ const contactDistance=RADIUS+targetRadius-5;
+
+ if(distance<=contactDistance+3){
+  landBite(b,target);
+  return true;
+ }
+
+ const nx=dx/distance;
+ const ny=dy/distance;
+ const step=BITE_SPEED*dt;
+
+ if(distance-step<=contactDistance){
+  b.x=target.x-nx*contactDistance;
+  b.y=target.y-ny*contactDistance;
+  landBite(b,target);
+  return true;
+ }
+
+ b.x+=nx*step;
+ b.y+=ny*step;
+
+ b.x=Math.max(WALL+RADIUS/2,
+  Math.min(SIZE-WALL-RADIUS/2,b.x));
+ b.y=Math.max(WALL+RADIUS/2,
+  Math.min(SIZE-WALL-RADIUS/2,b.y));
+
+ b.vx=nx*BITE_SPEED;
+ b.vy=ny*BITE_SPEED;
+
+ return true;
+}
+
+function landBite(attacker,target){
+ if(!attacker.bite||attacker.bite.phase!=='charge')return;
+
+ hurt(target,BITE_DAMAGE);
+ addPoison(target,POISON_DAMAGE,POISON_COUNT,POISON_INTERVAL);
+ addEffect(target.x,target.y,'#8dff53');
+
+ sound(160,.16,'sawtooth',.045);
+ sound(90,.12,'triangle',.025);
+
+ document.getElementById('message').textContent=
+  attacker.player+'P · 맹독 물기 적중!';
+
+ attacker.bite.phase='recover';
+ attacker.bite.timer=16;
+}
+
+function collide(a,b){
+ const dx=b.x-a.x;
+ const dy=b.y-a.y;
+ const dist=Math.hypot(dx,dy)||.001;
+ const minDist=RADIUS*2;
+
+ if(dist>=minDist)return;
+
+ const nx=dx/dist;
+ const ny=dy/dist;
+ const overlap=minDist-dist;
+
+ a.x-=nx*overlap/2;
+ a.y-=ny*overlap/2;
+ b.x+=nx*overlap/2;
+ b.y+=ny*overlap/2;
+
+ const relative=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+
+ if(relative<0){
+  const impulse=relative*.92;
+  a.vx+=impulse*nx;
+  a.vy+=impulse*ny;
+  b.vx-=impulse*nx;
+  b.vy-=impulse*ny;
+ }
+
+ normalize(a);
+ normalize(b);
+ sound(115,.07,'triangle',.018);
+}
+
+function normalize(b){
+ const speed=Math.hypot(b.vx,b.vy)||1;
+ b.vx=b.vx/speed*SPEED;
+ b.vy=b.vy/speed*SPEED;
+}
+
+function moveBall(b,dt){
+ b.x+=b.vx*dt;
+ b.y+=b.vy*dt;
+
+ if(b.x<WALL+RADIUS/2){
+  b.x=WALL+RADIUS/2;
+  b.vx=Math.abs(b.vx);
+  sound(130,.04,'sine',.012);
+ }
+ if(b.x>SIZE-WALL-RADIUS/2){
+  b.x=SIZE-WALL-RADIUS/2;
+  b.vx=-Math.abs(b.vx);
+  sound(130,.04,'sine',.012);
+ }
+ if(b.y<WALL+RADIUS/2){
+  b.y=WALL+RADIUS/2;
+  b.vy=Math.abs(b.vy);
+  sound(130,.04,'sine',.012);
+ }
+ if(b.y>SIZE-WALL-RADIUS/2){
+  b.y=SIZE-WALL-RADIUS/2;
+  b.vy=-Math.abs(b.vy);
+  sound(130,.04,'sine',.012);
+ }
+
+ if(b.flash>0)b.flash--;
+}
+
+/* 독 침의 소멸 시작 */
+function fadeShot(s,now){
+ if(s.fading)return;
+ s.fading=true;
+ s.fadeStart=now;
+}
+
+function loop(frame){
+ if(!running)return;
+
+ const dt=Math.min((frame-lastFrame)/16.67,2);
+ lastFrame=frame;
+ const now=Date.now();
+
+ balls.forEach(b=>{
+  const biting=updateBite(b,dt);
+
+  if(!biting)moveBall(b,dt);
+
+  b.poisons=b.poisons.filter(p=>{
+   if(now>=p.at){
+    hurt(b,p.amount);
+    addEffect(b.x,b.y,'#a6ed58');
+    sound(280,.07,'sine',.035);
+    return false;
+   }
+   return true;
+  });
+ });
+
+ if(balls.length===2){
+  if(!balls[0].bite&&!balls[1].bite){
+   collide(balls[0],balls[1]);
+  }
+  attack(balls[0],balls[1],now);
+  attack(balls[1],balls[0],now);
+ }
+
+ /* 투사체 이동 및 충돌 */
+ shots=shots.filter(s=>{
+  if(s.fading){
+   return now-s.fadeStart<SHOT_FADE_DURATION;
   }
 
-  projectiles=projectiles.filter(p=>{
-    p.x+=p.vx*dt;p.y+=p.vy*dt;p.life--;
-    const d=Math.hypot(p.target.x-p.x,p.target.y-p.y);
-    if(d<27){
-      damage(p.target,10);
-      addPoison(p.target,5,1,500);
-      sound(220,.1,'triangle');
-      return false;
-    }
-    return p.life>0&&p.x>0&&p.x<700&&p.y>0&&p.y<700;
-  });
+  s.x+=s.vx*dt;
+  s.y+=s.vy*dt;
+  s.life--;
 
-  draw();
-  updateStatus();
+  if(Math.hypot(s.target.x-s.x,s.target.y-s.y)<RADIUS*.65){
+   hurt(s.target,10);
+   addPoison(s.target,5,1,500);
+   addEffect(s.target.x,s.target.y);
+   sound(230,.08,'triangle',.03);
 
-  const dead=balls.find(b=>b.type!=='dummy'&&b.hp<=0);
-  if(dead){
-    running=false;
-    document.getElementById('message').textContent=
-      (dead.player===1?'2P':'1P')+' 승리!';
-    sound(180,.4,'triangle');
-    return;
+   fadeShot(s,now);
+   return true;
   }
-  requestAnimationFrame(loop);
+
+  if(s.life<=0||s.x<0||s.x>SIZE||s.y<0||s.y>SIZE){
+   fadeShot(s,now);
+   return true;
+  }
+
+  return true;
+ });
+
+ draw();
+ updateStatus();
+
+ const dead=balls.find(b=>b.type==='oct'&&b.hp<=0);
+ if(dead){
+  running=false;
+  document.getElementById('message').textContent=
+   (dead.player===1?'2P':'1P')+' 승리!';
+  sound(190,.35,'triangle');
+  return;
+ }
+
+ raf=requestAnimationFrame(loop);
 }
 
 function draw(){
-  ctx.clearRect(0,0,700,700);
-  ctx.fillStyle='#151e2e';ctx.fillRect(0,0,700,700);
-  ctx.strokeStyle='#29374e';ctx.lineWidth=1;
-  for(let i=50;i<700;i+=50){
-    ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,700);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(700,i);ctx.stroke();
+ ctx.clearRect(0,0,SIZE,SIZE);
+
+ /* 독 침 */
+ shots.forEach(s=>{
+  let alpha=1;
+  let scale=1;
+
+  if(s.fading){
+   const progress=Math.min(
+    (Date.now()-s.fadeStart)/SHOT_FADE_DURATION,1
+   );
+
+   // 투명도는 서서히 감소
+   alpha=1-progress;
+
+   // 크기가 커지면서 퍼지는 효과
+   scale=1+progress*.8;
   }
-  ctx.strokeStyle='#64728e';ctx.lineWidth=5;
-  ctx.beginPath();ctx.roundRect(12,12,676,676,28);ctx.stroke();
 
-  projectiles.forEach(p=>{
-    ctx.fillStyle='#8bff57';
-    ctx.beginPath();ctx.arc(p.x,p.y,8,0,Math.PI*2);ctx.fill();
-    ctx.shadowBlur=12;ctx.shadowColor='#78ff45';ctx.fill();ctx.shadowBlur=0;
-  });
+  ctx.save();
+  ctx.globalAlpha=alpha;
+  ctx.translate(s.x,s.y);
+  ctx.scale(scale,scale);
 
-  balls.forEach(b=>{
-    const dummy=b.type==='dummy';
-    ctx.save();
-    ctx.shadowBlur=b.flash?24:12;
-    ctx.shadowColor=dummy?'#aaa':'#13caff';
-    ctx.fillStyle=dummy?'#777':(b.flash?'#b7f4ff':'#0879a8');
-    ctx.beginPath();ctx.arc(b.x,b.y,27,0,Math.PI*2);ctx.fill();
-    ctx.lineWidth=4;ctx.strokeStyle=dummy?'#bcbcbc':'#47d7ff';ctx.stroke();
-    ctx.shadowBlur=0;
-    if(!dummy){
-      for(let i=0;i<8;i++){
-        const a=i*Math.PI/4;
-        ctx.fillStyle='#9affcf';
-        ctx.beginPath();
-        ctx.arc(b.x+Math.cos(a)*17,b.y+Math.sin(a)*17,4,0,Math.PI*2);
-        ctx.fill();
-      }
-    }else{
-      ctx.fillStyle='#eee';ctx.font='bold 19px Arial';
-      ctx.textAlign='center';ctx.fillText('?',b.x,b.y+7);
-    }
-    ctx.fillStyle='white';ctx.font='bold 14px Arial';
-    ctx.textAlign='center';ctx.fillText(b.player+'P',b.x,b.y-39);
-    ctx.restore();
-  });
+  ctx.shadowBlur=18;
+  ctx.shadowColor='#8dff53';
+  ctx.fillStyle='#b3ff69';
+
+  ctx.beginPath();
+  ctx.arc(0,0,10,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.restore();
+ });
+
+ /* 충돌 및 독 효과 */
+ const now=Date.now();
+ effects=effects.filter(e=>{
+  const progress=(now-e.start)/e.duration;
+  if(progress>=1)return false;
+
+  ctx.save();
+  ctx.globalAlpha=1-progress;
+  ctx.strokeStyle=e.color;
+  ctx.lineWidth=5*(1-progress)+1;
+  ctx.shadowBlur=15;
+  ctx.shadowColor=e.color;
+  ctx.beginPath();
+  ctx.arc(e.x,e.y,15+progress*48,0,Math.PI*2);
+  ctx.stroke();
+  ctx.restore();
+  return true;
+ });
+
+ /* 캐릭터 */
+ balls.forEach(b=>{
+  ctx.save();
+  ctx.translate(b.x,b.y);
+
+  if(b.type==='oct'){
+   const w=230,h=190;
+
+   if(squid.complete&&squid.naturalWidth){
+    ctx.shadowBlur=b.flash?25:10;
+    ctx.shadowColor=b.flash?'white':'#001b2b';
+    ctx.drawImage(squid,-w/2,-h/2,w,h);
+   }else{
+    ctx.fillStyle='#0879a8';
+    ctx.beginPath();
+    ctx.arc(0,0,65,0,Math.PI*2);
+    ctx.fill();
+   }
+
+   if(b.bite&&b.bite.phase==='charge'){
+    ctx.globalAlpha=.3;
+    ctx.strokeStyle='#70eaff';
+    ctx.lineWidth=5;
+    ctx.beginPath();
+    ctx.arc(0,0,103,0,Math.PI*2);
+    ctx.stroke();
+   }
+  }else{
+   const grad=ctx.createRadialGradient(-20,-23,5,0,0,76);
+   grad.addColorStop(0,'#f0f0f0');
+   grad.addColorStop(.55,'#999');
+   grad.addColorStop(1,'#444');
+   ctx.fillStyle=grad;
+   ctx.beginPath();
+   ctx.arc(0,0,68,0,Math.PI*2);
+   ctx.fill();
+   ctx.strokeStyle='#ddd';
+   ctx.lineWidth=5;
+   ctx.stroke();
+   ctx.fillStyle='white';
+   ctx.font='bold 39px Arial';
+   ctx.textAlign='center';
+   ctx.textBaseline='middle';
+   ctx.fillText('?',0,1);
+  }
+
+  ctx.restore();
+
+  ctx.fillStyle='white';
+  ctx.font='bold 19px Arial';
+  ctx.textAlign='center';
+  ctx.shadowColor='#00121d';
+  ctx.shadowBlur=6;
+  ctx.fillText(b.player+'P',b.x,b.y-100);
+  ctx.shadowBlur=0;
+ });
 }
 
+/* 체력바 업데이트 */
 function updateStatus(){
-  balls.forEach(b=>{
-    const n=b.player;
-    document.getElementById('label'+n).textContent=
-      b.type==='oct'?'푸른고리문어':'회색 더미';
-    document.getElementById('hptext'+n).textContent=
-      b.type==='dummy'?'무한 체력':
-      Math.ceil(b.hp)+' / 150 HP';
-    document.getElementById('hp'+n).style.width=
-      b.type==='dummy'?'100%':(b.hp/150*100)+'%';
-    const pending=b.poison.reduce((sum,p)=>sum+p.amount,0);
-    document.getElementById('poison'+n).style.width=
-      b.type==='dummy'?'0%':(pending/150*100)+'%';
-  });
+ balls.forEach(b=>{
+  const p=b.player;
+  const fill=document.getElementById('hpFill'+p);
+  const poison=document.getElementById('poisonFill'+p);
+  const txt=document.getElementById('hpText'+p);
+
+  if(b.type==='dummy'){
+   fill.style.width='100%';
+   poison.style.width='0%';
+   txt.textContent='∞';
+   return;
+  }
+
+  const hpPercent=b.hp/150*100;
+  const pending=b.poisons.reduce((sum,x)=>sum+x.amount,0);
+  const poisonPercent=Math.min(pending/150*100,hpPercent);
+
+  fill.style.width=hpPercent+'%';
+
+  // 현재 초록색 체력 영역의 오른쪽 끝에 독 표시
+  poison.style.left=(hpPercent-poisonPercent)+'%';
+  poison.style.right='auto';
+  poison.style.width=poisonPercent+'%';
+
+  txt.textContent=Math.ceil(b.hp)+' / 150';
+ });
 }
+
+for(let p=1;p<=2;p++){
+ document.getElementById('p'+p+'oct').onclick=()=>choose(p,'oct');
+ document.getElementById('p'+p+'dummy').onclick=()=>choose(p,'dummy');
+}
+
+document.getElementById('openSelectBtn').onclick=()=>showPage('selectPage');
+document.getElementById('cancelSelectBtn').onclick=()=>showPage('battlePage');
+document.getElementById('applySelectBtn').onclick=()=>showPage('battlePage');
+document.getElementById('restartBtn').onclick=startBattle;
+
+startBattle();
 </script>
 </body>
 </html>
