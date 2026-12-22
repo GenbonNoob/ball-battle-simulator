@@ -75,7 +75,7 @@ button.secondary{background:rgba(38,55,70,.9)}
    <div class="poison-fill" id="poisonFill2"></div>
    <div class="health-number" id="hpText2">∞</div>
   </div>
-</div>
+ </div>
 </div>
 <div class="arena-wrap"><canvas id="arena" width="700" height="700"></canvas></div>
 <div id="message">전투 준비 중</div>
@@ -274,7 +274,6 @@ function addEffect(x,y,color='#a6ff52'){
 }
 
 function attack(a,t,now){
- /* 붙잡힌 상대는 공격할 수 없음 */
  if(a.heldBy)return;
 
  if(a.type==='oct'){
@@ -305,7 +304,6 @@ function attack(a,t,now){
 
   if(now>=a.nextTail&&!a.grapple){
    a.nextTail=now+SNAKE_TAIL_COOLDOWN;
-
    const direction=Math.random()<.5?-1:1;
    const startAngle=Math.random()*Math.PI*2;
 
@@ -334,12 +332,8 @@ function beginSnakeHold(a,t,kind){
  g.phase='hold';
  g.elapsed=0;
 
- /* 꼬리 공격이 실제로 성공했을 때만 포획 상태로 기록 */
- if(kind==='tail'){
-  g.caught=true;
- }
+ if(kind==='tail')g.caught=true;
 
- /* 휘감기 또는 물기 지속 시간 동안 상대 공격 차단 */
  t.heldBy=a;
  a.vx=0;a.vy=0;
  t.vx=0;t.vy=0;
@@ -383,8 +377,7 @@ function updateSnakeGrapple(b,dt){
   g.elapsed+=ms;
   const progress=Math.min(g.elapsed/SNAKE_TAIL_SWING_DURATION,1);
 
-  g.angle=g.startAngle+
-          g.direction*progress*Math.PI*2;
+  g.angle=g.startAngle+g.direction*progress*Math.PI*2;
 
   if(tailTouchesTarget(b,t,g.angle)){
    beginSnakeHold(b,t,'tail');
@@ -392,13 +385,11 @@ function updateSnakeGrapple(b,dt){
   }
 
   if(progress>=1){
-   /* 실패: 꼬리만 퇴장시키고 포획 상태는 만들지 않음 */
    g.phase='release';
    g.elapsed=0;
    g.caught=false;
    return true;
   }
-
   return true;
  }
 
@@ -432,12 +423,8 @@ function updateSnakeGrapple(b,dt){
 
   g.elapsed+=ms;
 
-  const duration=g.kind==='tail'
-   ?SNAKE_TAIL_DURATION
-   :SNAKE_SKILL_DURATION;
+  const duration=g.kind==='tail'?SNAKE_TAIL_DURATION:SNAKE_SKILL_DURATION;
 
-  /* 꼬리 휘감기는 지속 시간 동안 피해가 없다가,
-     1.5초가 끝나는 순간 5 피해를 한 번만 적용 */
   if(g.elapsed>=duration){
    if(g.kind==='tail'){
     hurt(t,SNAKE_TAIL_DAMAGE);
@@ -445,7 +432,6 @@ function updateSnakeGrapple(b,dt){
     sound(210,.1,'triangle',.035);
    }
 
-   /* 구속 해제 */
    if(t.heldBy===b)t.heldBy=null;
 
    const dx=t.x-b.x,dy=t.y-b.y;
@@ -458,20 +444,14 @@ function updateSnakeGrapple(b,dt){
 
    g.phase='release';
    g.elapsed=0;
-
    sound(440,.1,'sine',.025);
   }
-
   return true;
  }
 
  if(g.phase==='release'){
   g.elapsed+=ms;
-
-  if(g.elapsed>=SNAKE_TAIL_FADE){
-   b.grapple=null;
-  }
-
+  if(g.elapsed>=SNAKE_TAIL_FADE)b.grapple=null;
   return true;
  }
 
@@ -488,14 +468,11 @@ function updateBite(b,dt){
   b.vx=0;b.vy=0;
 
   if(bite.timer<=0){
-   /* 문어가 물고 있던 상대의 공격 제한 해제 */
    if(bite.target.heldBy===b){
     bite.target.heldBy=null;
-
     const dx=bite.target.x-b.x;
     const dy=bite.target.y-b.y;
     const d=Math.hypot(dx,dy)||1;
-
     bite.target.vx=dy/d*SPEED;
     bite.target.vy=-dx/d*SPEED;
    }
@@ -540,7 +517,6 @@ function landBite(attacker,target){
  addPoison(target,POISON_DAMAGE,POISON_COUNT,POISON_INTERVAL);
  addEffect(target.x,target.y,'#8dff53');
 
- /* 문어가 물고 있는 동안 상대 공격 차단 */
  target.heldBy=attacker;
  target.vx=0;
  target.vy=0;
@@ -567,7 +543,6 @@ function collide(a,b){
   const push=overlapX/2;
   a.x-=direction*push;
   b.x+=direction*push;
-
   const relative=(b.vx-a.vx)*direction;
 
   if(relative<0){
@@ -580,7 +555,6 @@ function collide(a,b){
   const push=overlapY/2;
   a.y-=direction*push;
   b.y+=direction*push;
-
   const relative=(b.vy-a.vy)*direction;
 
   if(relative<0){
@@ -624,7 +598,6 @@ function loop(frame){
  balls.forEach(b=>{
   let busy=false;
 
-  /* 붙잡힌 동안에는 진행 중인 공격 동작도 정지 */
   if(b.heldBy){
    busy=true;
   }else{
@@ -697,7 +670,6 @@ function loop(frame){
 
 function roundedSquarePath(x,y,size,radius){
  const r=Math.min(radius,size/2);
-
  ctx.beginPath();
  ctx.moveTo(x+r,y);
  ctx.lineTo(x+size-r,y);
@@ -740,20 +712,15 @@ function drawSnakeBody(b){
  ctx.restore();
 }
 
-/* 꼬리의 등장 및 퇴장 투명도 계산 */
+/* 꼬리 투명도 */
 function getTailAlpha(g){
  if(g.phase==='swing'){
   return Math.min(g.elapsed/SNAKE_TAIL_FADE,1);
  }
-
- if(g.phase==='hold'){
-  return 1;
- }
-
+ if(g.phase==='hold')return 1;
  if(g.phase==='release'){
   return Math.max(0,1-g.elapsed/SNAKE_TAIL_FADE);
  }
-
  return 0;
 }
 
@@ -764,7 +731,6 @@ function drawTailSwing(b){
 
  const isSwing=g.phase==='swing';
  const isMissFade=g.phase==='release'&&!g.caught;
-
  if(!isSwing&&!isMissFade)return;
 
  const progress=Math.min(g.elapsed/SNAKE_TAIL_SWING_DURATION,1);
@@ -775,11 +741,8 @@ function drawTailSwing(b){
 
  ctx.save();
  ctx.globalAlpha=alpha;
-
- /* 꼬리 시작점은 항상 바다뱀 네모의 정중앙 */
  ctx.translate(b.x,b.y);
  ctx.rotate(angle);
-
  ctx.lineCap='round';
  ctx.lineJoin='round';
 
@@ -805,12 +768,10 @@ function drawTailSwing(b){
  ctx.restore();
 }
 
-/* 실제 포획 성공 시에만 상대 몸에 감기는 줄 텍스처 */
+/* 상대 몸에 감기는 줄 텍스처 */
 function drawWrappedTexture(b){
  const g=b.grapple;
- if(!g||g.kind!=='tail')return;
-
- if(!g.caught)return;
+ if(!g||g.kind!=='tail'||!g.caught)return;
  if(g.phase!=='hold'&&g.phase!=='release')return;
 
  const t=g.target;
@@ -820,7 +781,6 @@ function drawWrappedTexture(b){
  ctx.globalAlpha=alpha;
  ctx.translate(t.x,t.y);
 
- /* 회전 없이 항상 가로 방향 */
  ctx.beginPath();
  ctx.roundRect(-RADIUS,-RADIUS,RADIUS*2,RADIUS*2,CORNER);
  ctx.clip();
@@ -849,12 +809,10 @@ function drawWrappedTexture(b){
  ctx.restore();
 }
 
-/* 실제 포획 성공 시에만 연결선 표시 */
+/* 꼬리 연결선 */
 function drawTailConnector(b){
  const g=b.grapple;
- if(!g||g.kind!=='tail')return;
-
- if(!g.caught)return;
+ if(!g||g.kind!=='tail'||!g.caught)return;
  if(g.phase!=='hold'&&g.phase!=='release')return;
 
  const t=g.target;
@@ -865,7 +823,6 @@ function drawTailConnector(b){
  ctx.lineCap='round';
  ctx.lineJoin='round';
 
- /* 연결선도 네모의 정중앙에서 시작 */
  ctx.beginPath();
  ctx.moveTo(b.x,b.y);
  ctx.quadraticCurveTo(
@@ -938,7 +895,7 @@ function draw(){
   return true;
  });
 
- /* 1단계: 일반 캐릭터와 상대 본체 그리기 */
+ /* 1단계: 문어와 더미 */
  balls.forEach(b=>{
   if(b.type==='snake')return;
 
@@ -982,7 +939,6 @@ function draw(){
     roundedSquarePath(-103,-103,206,32);
     ctx.stroke();
    }
-
   }else{
    const grad=ctx.createRadialGradient(-20,-23,5,0,0,76);
    grad.addColorStop(0,'#f0f0f0');
@@ -1007,8 +963,39 @@ function draw(){
   ctx.restore();
  });
 
- /* 2단계: 꼬리와 포획 효과
-    상대 본체 위에, 바다뱀 본체 아래에 표시 */
+ /*
+  2단계: 실제 꼬리에 포획된 대상만 먼저 그림.
+  꼬리 회전 중인 대상은 포함하지 않음.
+ */
+ const wrappedTargets=new Set();
+
+ balls.forEach(b=>{
+  const g=b.grapple;
+
+  if(
+   b.type!=='snake'||
+   !g||
+   g.kind!=='tail'||
+   !g.caught||
+   (g.phase!=='hold'&&g.phase!=='release')
+  )return;
+
+  if(g.target.type==='snake'){
+   wrappedTargets.add(g.target);
+  }
+ });
+
+ wrappedTargets.forEach(b=>{
+  ctx.save();
+  ctx.translate(b.x,b.y);
+  drawSnakeBody(b);
+  ctx.restore();
+ });
+
+ /*
+  3단계: 꼬리 및 감김 텍스처.
+  포획당한 상대 본체보다 위에 그림.
+ */
  balls.forEach(b=>{
   if(b.type!=='snake'||!b.grapple)return;
 
@@ -1018,16 +1005,22 @@ function draw(){
    drawTailSwing(b);
   }
 
-  if(g.kind==='tail'&&g.caught&&
-     (g.phase==='hold'||g.phase==='release')){
+  if(
+   g.kind==='tail'&&
+   g.caught&&
+   (g.phase==='hold'||g.phase==='release')
+  ){
    drawTailConnector(b);
    drawWrappedTexture(b);
   }
  });
 
- /* 3단계: 바다뱀 본체를 마지막에 그림 */
+ /*
+  4단계: 시전하는 바다뱀 본체.
+  마지막에 그려 꼬리 텍스처보다 위에 표시.
+ */
  balls.forEach(b=>{
-  if(b.type!=='snake')return;
+  if(b.type!=='snake'||wrappedTargets.has(b))return;
 
   ctx.save();
   ctx.translate(b.x,b.y);
