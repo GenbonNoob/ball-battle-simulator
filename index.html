@@ -166,7 +166,6 @@ const MP_GUN_DRAW_TIME=350;
 const MP_GUN_AIM_TIME=250;
 const MP_GUN_FADE_TIME=450;
 
-/* 누락되어 있던 공격 잠금 시간 상수 */
 const COLLISION_ATTACK_LOCK=250;
 const ATTACK_END_LOCK=350;
 
@@ -321,7 +320,6 @@ function updateNames(){
  }
 }
 
-/* 데미지를 입히는 순간, 해당 위치에 숫자를 생성 */
 function hurt(target,amount,x=target.x,y=target.y){
  if(target.type==='dummy')return;
  if(target.type==='mp'&&target.mpAttack?.kind==='gun')return;
@@ -346,7 +344,6 @@ function drawDamageTexts(now){
   let alpha=1;
   let scale=1;
 
-  /* 처음 0.09초 동안 자연스럽게 나타남 */
   if(elapsed<DAMAGE_TEXT_APPEAR){
    const p=Math.max(0,elapsed/DAMAGE_TEXT_APPEAR);
    const eased=1-Math.pow(1-p,3);
@@ -354,7 +351,6 @@ function drawDamageTexts(now){
    scale=.75+.25*eased;
   }
 
-  /* 0.5초가 지난 뒤 자연스럽게 투명화 */
   if(elapsed>DAMAGE_TEXT_DISPLAY){
    const p=(elapsed-DAMAGE_TEXT_DISPLAY)/DAMAGE_TEXT_FADE;
    const eased=p*p*(3-2*p);
@@ -1246,6 +1242,7 @@ function drawMPFists(b){
  ctx.restore();
 }
 
+/* 수정: 데저트 이글 이미지 방향을 180도 보정 */
 function drawMPGun(b){
  const a=b.mpAttack;
  if(!a||a.kind!=='gun'||a.gunAlpha<=0)return;
@@ -1257,7 +1254,8 @@ function drawMPGun(b){
   b.x+Math.cos(angle)*(48-recoil),
   b.y+Math.sin(angle)*(48-recoil)
  );
- ctx.rotate(angle);
+
+ ctx.rotate(angle+Math.PI);
 
  if(desertEagleImage.complete&&desertEagleImage.naturalWidth){
   ctx.shadowColor='#ffe6a1';ctx.shadowBlur=8*a.gunAlpha;
@@ -1443,7 +1441,6 @@ function draw(){
   return true;
  });
 
- /* 일반 캐릭터 */
  balls.forEach(b=>{
   if(b.type==='snake'||b.type==='mp')return;
 
@@ -1558,7 +1555,6 @@ function draw(){
   }
  });
 
- /* 이름표 */
  balls.forEach(b=>{
   ctx.fillStyle='white';
   ctx.font='bold 19px Arial';
@@ -1574,7 +1570,6 @@ function draw(){
   ctx.shadowBlur=0;
  });
 
- /* 데미지 숫자는 모든 캐릭터와 효과보다 위에 표시 */
  drawDamageTexts(now);
 }
 
