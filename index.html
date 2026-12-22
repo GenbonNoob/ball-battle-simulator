@@ -179,6 +179,12 @@ const PICKAXE_STUN_DURATION=1000;
 const PICKAXE_APPROACH_SPEED=6;
 const PICKAXE_SHOT_RANGE=220;
 
+/* 곡괭이 이미지 내 손잡이 위치 보정값 */
+const PICKAXE_IMAGE_WIDTH=150;
+const PICKAXE_IMAGE_HEIGHT=145;
+const PICKAXE_GRIP_X=94;
+const PICKAXE_GRIP_Y=140;
+
 const MP_STAGES=[
  {hp:40,normal:5,speed:5.2,dash:100},
  {hp:25,normal:4,speed:4,dash:80},
@@ -235,6 +241,18 @@ function gunSound(){
  sound(65,.11,'triangle',.035);
 }
 
+/* 마뉼린 돌진 효과음 */
+function dashSound(){
+ sound(260,.10,'sawtooth',.035);
+ sound(170,.18,'triangle',.025);
+}
+
+/* 돌진 충돌 효과음 */
+function pickaxeImpactSound(){
+ sound(145,.09,'triangle',.05);
+ sound(85,.15,'sawtooth',.025);
+}
+
 function stopBattle(){
  running=false;
  if(raf)cancelAnimationFrame(raf);
@@ -284,6 +302,42 @@ function makeBall(player,type,spawn){
 
 function boxesOverlap(a,b){
  return Math.abs(a.x-b.x)<RADIUS*2&&Math.abs(a.y-b.y)<RADIUS*2;
+}
+
+/* 빠른 돌진이 상대를 통과하지 않도록 이동 구간 전체 검사 */
+function sweptDashCollision(x1,y1,x2,y2,target){
+ const minX=target.x-RADIUS*2;
+ const maxX=target.x+RADIUS*2;
+ const minY=target.y-RADIUS*2;
+ const maxY=target.y+RADIUS*2;
+
+ const dx=x2-x1;
+ const dy=y2-y1;
+ let tMin=0,tMax=1;
+
+ if(Math.abs(dx)<0.000001){
+  if(x1<minX||x1>maxX)return null;
+ }else{
+  let t1=(minX-x1)/dx;
+  let t2=(maxX-x1)/dx;
+  if(t1>t2)[t1,t2]=[t2,t1];
+  tMin=Math.max(tMin,t1);
+  tMax=Math.min(tMax,t2);
+  if(tMin>tMax)return null;
+ }
+
+ if(Math.abs(dy)<0.000001){
+  if(y1<minY||y1>maxY)return null;
+ }else{
+  let t1=(minY-y1)/dy;
+  let t2=(maxY-y1)/dy;
+  if(t1>t2)[t1,t2]=[t2,t1];
+  tMin=Math.max(tMin,t1);
+  tMax=Math.min(tMax,t2);
+  if(tMin>tMax)return null;
+ }
+
+ return tMin>=0&&tMin<=1?tMin:null;
 }
 
 function shotHitsBox(shot,target){
@@ -745,8 +799,12 @@ function beginManulinCombo(b,t,now){
  b.manulinCombo={target:t,phase:'dash'};
  b.pickaxeSwing=null;
 
+ /* 돌진 시작 시 기존 이동 속도 제거 */
+ b.vx=0;
+ b.vy=0;
+
  document.getElementById('message').textContent=b.player+'P · 마뉼린 돌진!';
- sound(210,.12,'sawtooth',.04);
+ dashSound();
  return true;
 }
 
@@ -757,6 +815,8 @@ function updateManulinCombo(b,dt,now){
  const t=c.target;
  if(!t||t.hp<=0){
   b.manulinCombo=null;
+  b.vx=0;
+  b.vy=0;
   return false;
  }
 
@@ -767,21 +827,40 @@ function updateManulinCombo(b,dt,now){
  if(c.phase==='dash'){
   b.vx=nx*PICKAXE_DASH_SPEED;
   b.vy=ny*PICKAXE_DASH_SPEED;
-  b.x+=b.vx*dt;
-  b.y+=b.vy*dt;
-  clampBall(b);
 
-  if(boxesOverlap(b,t)){
+  const oldX=b.x;
+  const oldY=b.y;
+  const nextX=oldX+b.vx*dt;
+  const nextY=oldY+b.vy*dt;
+
+  /* 다음 위치로 이동하기 전에 경로상 충돌을 검사 */
+  const hitTime=sweptDashCollision(oldX,oldY,nextX,nextY,t);
+
+  if(hitTime!==null){
+   /* 충돌 지점까지만 이동 */
+   b.x=oldX+(nextX-oldX)*hitTime;
+   b.y=oldY+(nextY-oldY)*hitTime;
+
+   /* 적중 즉시 정지 */
+   b.vx=0;
+   b.vy=0;
+
    hurt(t,PICKAXE_DASH_DAMAGE,t.x,t.y);
    t.stunUntil=now+PICKAXE_STUN_DURATION;
-   t.vx=0;t.vy=0;
+   t.vx=0;
+   t.vy=0;
 
    addEffect(t.x,t.y,'#d5e7ff');
-   sound(120,.12,'triangle',.045);
+   pickaxeImpactSound();
 
    c.phase='approach';
    document.getElementById('message').textContent=b.player+'P · 돌진 적중! 상대 기절!';
+  }else{
+   b.x=nextX;
+   b.y=nextY;
+   clampBall(b);
   }
+
   return true;
  }
 
@@ -798,6 +877,10 @@ function updateManulinCombo(b,dt,now){
    b.y+=b.vy*dt;
    clampBall(b);
   }else{
+   /* 산탄총 발사 직전에도 완전히 정지 */
+   b.vx=0;
+   b.vy=0;
+
    b.nextPickaxeSkill=0;
    beginPickaxeSkill(b,t,now);
    b.manulinCombo=null;
@@ -1116,7 +1199,9 @@ function collide(a,b){
  if(a.bite||b.bite||a.grapple||b.grapple)return;
  if(a.mpAttack?.kind==='punch'||b.mpAttack?.kind==='punch')return;
 
- // 곡괭이 회전 중에도 충돌 판정을 정상적으로 실행한다.
+ /* 마뉼린 콤보 중에는 일반 충돌 반동이 돌진을 방해하지 않게 한다. */
+ if(a.manulinCombo||b.manulinCombo)return;
+
  const dx=b.x-a.x,dy=b.y-a.y;
  const overlapX=RADIUS*2-Math.abs(dx);
  const overlapY=RADIUS*2-Math.abs(dy);
@@ -1497,21 +1582,35 @@ function drawPickaxeWeapon(b){
  if(!a)return;
  const progress=Math.min(a.elapsed/a.duration,1);
  const alpha=Math.min(1,progress*7)*Math.min(1,(1-progress)*7);
+
  ctx.save();
  ctx.globalAlpha=alpha;
+
+ /* 캐릭터 정중앙을 회전축으로 고정 */
  ctx.translate(b.x,b.y);
  ctx.rotate(a.angle);
+
  if(pickaxeWeapon.complete&&pickaxeWeapon.naturalWidth){
-  ctx.shadowColor='#a8dcff';ctx.shadowBlur=13;
-  ctx.drawImage(pickaxeWeapon,45,-72,150,145);
+  ctx.shadowColor='#a8dcff';
+  ctx.shadowBlur=13;
+
+  /* 이미지 속 손잡이 위치가 캐릭터 중심에 오도록 보정 */
+  ctx.drawImage(
+   pickaxeWeapon,
+   -PICKAXE_GRIP_X,
+   -PICKAXE_GRIP_Y,
+   PICKAXE_IMAGE_WIDTH,
+   PICKAXE_IMAGE_HEIGHT
+  );
  }else{
   ctx.strokeStyle='#79502d';ctx.lineWidth=13;
-  ctx.beginPath();ctx.moveTo(35,0);ctx.lineTo(145,0);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(110,0);ctx.stroke();
   ctx.strokeStyle='#b9d9ed';ctx.lineWidth=20;
-  ctx.beginPath();ctx.moveTo(105,-25);ctx.lineTo(145,-25);
-  ctx.lineTo(155,0);ctx.lineTo(145,25);ctx.lineTo(105,25);
+  ctx.beginPath();ctx.moveTo(70,-25);ctx.lineTo(110,-25);
+  ctx.lineTo(120,0);ctx.lineTo(110,25);ctx.lineTo(70,25);
   ctx.stroke();
  }
+
  ctx.restore();
 }
 
