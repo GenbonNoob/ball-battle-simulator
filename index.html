@@ -136,16 +136,16 @@ const SHOT_FADE_DURATION=300;
 
 const SNAKE_HP=200;
 const SNAKE_TAIL_COOLDOWN=4000;
-const SNAKE_TAIL_DURATION=1500;
-const SNAKE_TAIL_DAMAGE=5;
-const SNAKE_TAIL_SWING_DURATION=650;
+const SNAKE_TAIL_DURATION=1200;
+const SNAKE_TAIL_DAMAGE=10;
+const SNAKE_TAIL_SWING_DURATION=500;
 const SNAKE_TAIL_LENGTH=215;
 const SNAKE_TAIL_FADE=300;
 
 const SNAKE_SKILL_COOLDOWN=10000;
 const SNAKE_SKILL_DURATION=2500;
-const SNAKE_SKILL_DAMAGE=5;
-const SNAKE_POISON_DAMAGE=1;
+const SNAKE_SKILL_DAMAGE=10;
+const SNAKE_POISON_DAMAGE=2;
 const SNAKE_POISON_INTERVAL=500;
 const SNAKE_SKILL_RANGE=320;
 
@@ -1242,7 +1242,6 @@ function drawMPFists(b){
  ctx.restore();
 }
 
-/* 수정: 데저트 이글 이미지 방향을 180도 보정 */
 function drawMPGun(b){
  const a=b.mpAttack;
  if(!a||a.kind!=='gun'||a.gunAlpha<=0)return;
