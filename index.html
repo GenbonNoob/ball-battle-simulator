@@ -179,6 +179,10 @@ const PICKAXE_STUN_DURATION=1000;
 const PICKAXE_APPROACH_SPEED=6;
 const PICKAXE_SHOT_RANGE=220;
 
+/* 돌진 적중 후 밀어내기 및 산탄총 준비 시간 */
+const PICKAXE_KNOCKBACK_DISTANCE=26;
+const PICKAXE_SHOT_DELAY=450;
+
 /* 곡괭이 이미지 내 손잡이 위치 보정값 */
 const PICKAXE_IMAGE_WIDTH=150;
 const PICKAXE_IMAGE_HEIGHT=145;
@@ -790,7 +794,7 @@ function updatePickaxePellets(dt){
  });
 }
 
-/* 마뉼린 돌진 → 기절 → 접근 → 산탄총 콤보 */
+/* 마뉼린 돌진 → 기절 → 잠깐 대기 → 접근 → 산탄총 콤보 */
 
 function beginManulinCombo(b,t,now){
  if(b.manulinCombo||now<b.nextManulinDash||!t||t.hp<=0)return false;
@@ -846,6 +850,13 @@ function updateManulinCombo(b,dt,now){
    b.vy=0;
 
    hurt(t,PICKAXE_DASH_DAMAGE,t.x,t.y);
+
+   /* 상대를 돌진 방향으로 살짝 밀어냄 */
+   t.x+=nx*PICKAXE_KNOCKBACK_DISTANCE;
+   t.y+=ny*PICKAXE_KNOCKBACK_DISTANCE;
+   clampBall(t);
+
+   /* 밀려난 위치에서 기절 */
    t.stunUntil=now+PICKAXE_STUN_DURATION;
    t.vx=0;
    t.vy=0;
@@ -853,7 +864,10 @@ function updateManulinCombo(b,dt,now){
    addEffect(t.x,t.y,'#d5e7ff');
    pickaxeImpactSound();
 
-   c.phase='approach';
+   /* 바로 접근하지 않고 잠깐 멈추는 단계 */
+   c.phase='recover';
+   c.recoverUntil=now+PICKAXE_SHOT_DELAY;
+
    document.getElementById('message').textContent=b.player+'P · 돌진 적중! 상대 기절!';
   }else{
    b.x=nextX;
@@ -861,6 +875,18 @@ function updateManulinCombo(b,dt,now){
    clampBall(b);
   }
 
+  return true;
+ }
+
+ if(c.phase==='recover'){
+  /* 돌진 적중 후 자세를 잡는 짧은 딜레이 */
+  b.vx=0;
+  b.vy=0;
+
+  if(now>=c.recoverUntil){
+   c.phase='approach';
+   document.getElementById('message').textContent=b.player+'P · 산탄총 준비!';
+  }
   return true;
  }
 
