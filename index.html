@@ -134,7 +134,7 @@ const pickaxeProfile=new Image();
 pickaxeProfile.src='image-46.webp';
 
 const pickaxeWeapon=new Image();
-pickaxeWeapon.src='IMG_577055a2-8c03-4cec-b8ea-66507d717ac1.png';
+pickaxeWeapon.src='pickaxe_pivot_exact_center.png';
 
 const shotgunImage=new Image();
 shotgunImage.src='IMG_6eabc4de-9e67-4650-b07f-8b7244e51b5e.png';
@@ -171,23 +171,22 @@ const PICKAXE_PELLET_SPEED=19;
 const PICKAXE_PELLET_LIFE=55;
 const PICKAXE_SPREAD=Math.PI/3;
 
-/* 마뉼린 돌진 콤보 설정 */
 const PICKAXE_DASH_COOLDOWN=11000;
 const PICKAXE_DASH_SPEED=15;
 const PICKAXE_DASH_DAMAGE=10;
 const PICKAXE_STUN_DURATION=1000;
 const PICKAXE_APPROACH_SPEED=6;
 const PICKAXE_SHOT_RANGE=220;
-
-/* 돌진 적중 후 밀어내기 및 산탄총 준비 시간 */
 const PICKAXE_KNOCKBACK_DISTANCE=26;
 const PICKAXE_SHOT_DELAY=450;
 
-/* 곡괭이 이미지 내 손잡이 위치 보정값 */
 const PICKAXE_IMAGE_WIDTH=150;
 const PICKAXE_IMAGE_HEIGHT=145;
-const PICKAXE_GRIP_X=94;
-const PICKAXE_GRIP_Y=140;
+
+const PICKAXE_DASH_TRAIL_COUNT=5;
+const PICKAXE_DASH_TRAIL_INTERVAL=24;
+const PICKAXE_DASH_RECOVER=450;
+const PICKAXE_SHOT_RECOIL=13;
 
 const MP_STAGES=[
  {hp:40,normal:5,speed:5.2,dash:100},
@@ -245,16 +244,20 @@ function gunSound(){
  sound(65,.11,'triangle',.035);
 }
 
-/* 마뉼린 돌진 효과음 */
 function dashSound(){
  sound(260,.10,'sawtooth',.035);
  sound(170,.18,'triangle',.025);
 }
 
-/* 돌진 충돌 효과음 */
 function pickaxeImpactSound(){
  sound(145,.09,'triangle',.05);
  sound(85,.15,'sawtooth',.025);
+}
+
+function pickaxeShotSound(){
+ sound(105,.17,'sawtooth',.055);
+ sound(65,.2,'triangle',.04);
+ sound(420,.045,'square',.018);
 }
 
 function stopBattle(){
@@ -270,7 +273,6 @@ function showPage(id){
  else stopBattle();
 }
 
-/* 매 전투마다 무작위 위치와 방향으로 생성 */
 function makeBall(player,type,spawn){
  const angle=randomBetween(0,Math.PI*2);
  const isMP=type==='mp';
@@ -300,7 +302,11 @@ function makeBall(player,type,spawn){
   mpAttack:null,
   rotation:0,
   attackLockUntil:0,
-  aiNextAction:Date.now()+randomBetween(400,900)
+  aiNextAction:Date.now()+randomBetween(400,900),
+  dashTrail:[],
+  dashVisualAngle:0,
+  shotgunRecoil:0,
+  shotgunVisual:null
  };
 }
 
@@ -308,7 +314,6 @@ function boxesOverlap(a,b){
  return Math.abs(a.x-b.x)<RADIUS*2&&Math.abs(a.y-b.y)<RADIUS*2;
 }
 
-/* 빠른 돌진이 상대를 통과하지 않도록 이동 구간 전체 검사 */
 function sweptDashCollision(x1,y1,x2,y2,target){
  const minX=target.x-RADIUS*2;
  const maxX=target.x+RADIUS*2;
@@ -711,8 +716,17 @@ function beginPickaxeSkill(b,t,now){
  if(now<b.nextPickaxeSkill)return;
 
  b.nextPickaxeSkill=now+PICKAXE_SKILL_COOLDOWN;
+ b.shotgunRecoil=0;
 
  const base=Math.atan2(t.y-b.y,t.x-b.x);
+
+ /* 발사 중 샷건 이미지 표시 정보 저장 */
+ b.shotgunVisual={
+  angle:base,
+  start:now,
+  duration:420
+ };
+
  const start=base-PICKAXE_SPREAD/2;
 
  for(let i=0;i<PICKAXE_PELLET_COUNT;i++){
@@ -735,10 +749,20 @@ function beginPickaxeSkill(b,t,now){
   x:b.x,y:b.y,angle:base,
   start:now,duration:220
  });
+ effects.push({
+  type:'shotgunSmoke',
+  x:b.x+Math.cos(base)*75,
+  y:b.y+Math.sin(base)*75,
+  angle:base,start:now,duration:380
+ });
+ effects.push({
+  type:'shotgunKick',
+  x:b.x,y:b.y,angle:base,
+  start:now,duration:240
+ });
 
  document.getElementById('message').textContent=b.player+'P · 12게이지 산탄총 발사!';
- sound(105,.17,'sawtooth',.055);
- sound(65,.2,'triangle',.04);
+ pickaxeShotSound();
 }
 
 function updatePickaxeSwing(b,dt){
@@ -776,7 +800,7 @@ function updatePickaxeSwing(b,dt){
 function updatePickaxePellets(dt){
  pickaxePellets=pickaxePellets.filter(p=>{
   p.trail.push({x:p.x,y:p.y});
-  if(p.trail.length>4)p.trail.shift();
+  if(p.trail.length>5)p.trail.shift();
 
   p.x+=p.vx*dt;
   p.y+=p.vy*dt;
@@ -794,18 +818,24 @@ function updatePickaxePellets(dt){
  });
 }
 
-/* 마뉼린 돌진 → 기절 → 잠깐 대기 → 접근 → 산탄총 콤보 */
+/* 마뉼린 돌진 → 충격 → 회복 → 접근 → 산탄총 */
 
 function beginManulinCombo(b,t,now){
  if(b.manulinCombo||now<b.nextManulinDash||!t||t.hp<=0)return false;
 
  b.nextManulinDash=now+PICKAXE_DASH_COOLDOWN;
- b.manulinCombo={target:t,phase:'dash'};
+ b.manulinCombo={
+  target:t,
+  phase:'dash',
+  elapsed:0,
+  angle:Math.atan2(t.y-b.y,t.x-b.x),
+  startX:b.x,
+  startY:b.y,
+  trailTimer:0
+ };
  b.pickaxeSwing=null;
-
- /* 돌진 시작 시 기존 이동 속도 제거 */
- b.vx=0;
- b.vy=0;
+ b.dashTrail=[];
+ b.vx=0;b.vy=0;
 
  document.getElementById('message').textContent=b.player+'P · 마뉼린 돌진!';
  dashSound();
@@ -819,8 +849,7 @@ function updateManulinCombo(b,dt,now){
  const t=c.target;
  if(!t||t.hp<=0){
   b.manulinCombo=null;
-  b.vx=0;
-  b.vy=0;
+  b.vx=0;b.vy=0;
   return false;
  }
 
@@ -829,60 +858,73 @@ function updateManulinCombo(b,dt,now){
  const nx=dx/distance,ny=dy/distance;
 
  if(c.phase==='dash'){
+  c.elapsed+=dt*16.67;
+  c.angle=Math.atan2(ny,nx);
+
   b.vx=nx*PICKAXE_DASH_SPEED;
   b.vy=ny*PICKAXE_DASH_SPEED;
 
-  const oldX=b.x;
-  const oldY=b.y;
+  const oldX=b.x,oldY=b.y;
   const nextX=oldX+b.vx*dt;
   const nextY=oldY+b.vy*dt;
 
-  /* 다음 위치로 이동하기 전에 경로상 충돌을 검사 */
+  c.trailTimer+=dt*16.67;
+  if(c.trailTimer>=PICKAXE_DASH_TRAIL_INTERVAL){
+   c.trailTimer=0;
+   b.dashTrail.push({
+    x:b.x,y:b.y,
+    angle:c.angle,
+    start:now
+   });
+   if(b.dashTrail.length>PICKAXE_DASH_TRAIL_COUNT)b.dashTrail.shift();
+  }
+
   const hitTime=sweptDashCollision(oldX,oldY,nextX,nextY,t);
 
   if(hitTime!==null){
-   /* 충돌 지점까지만 이동 */
    b.x=oldX+(nextX-oldX)*hitTime;
    b.y=oldY+(nextY-oldY)*hitTime;
-
-   /* 적중 즉시 정지 */
-   b.vx=0;
-   b.vy=0;
+   b.vx=0;b.vy=0;
 
    hurt(t,PICKAXE_DASH_DAMAGE,t.x,t.y);
 
-   /* 상대를 돌진 방향으로 살짝 밀어냄 */
    t.x+=nx*PICKAXE_KNOCKBACK_DISTANCE;
    t.y+=ny*PICKAXE_KNOCKBACK_DISTANCE;
    clampBall(t);
 
-   /* 밀려난 위치에서 기절 */
    t.stunUntil=now+PICKAXE_STUN_DURATION;
-   t.vx=0;
-   t.vy=0;
+   t.vx=0;t.vy=0;
 
    addEffect(t.x,t.y,'#d5e7ff');
+   effects.push({
+    type:'dashImpact',
+    x:b.x+nx*RADIUS*.7,
+    y:b.y+ny*RADIUS*.7,
+    start:now,duration:330
+   });
    pickaxeImpactSound();
 
-   /* 바로 접근하지 않고 잠깐 멈추는 단계 */
    c.phase='recover';
    c.recoverUntil=now+PICKAXE_SHOT_DELAY;
+   c.elapsed=0;
 
    document.getElementById('message').textContent=b.player+'P · 돌진 적중! 상대 기절!';
   }else{
-   b.x=nextX;
-   b.y=nextY;
+   b.x=nextX;b.y=nextY;
    clampBall(b);
-  }
 
+   if(b.x===RADIUS||b.x===SIZE-RADIUS||
+      b.y===RADIUS||b.y===SIZE-RADIUS){
+    c.phase='recover';
+    c.recoverUntil=now+250;
+    b.vx=0;b.vy=0;
+   }
+  }
   return true;
  }
 
  if(c.phase==='recover'){
-  /* 돌진 적중 후 자세를 잡는 짧은 딜레이 */
-  b.vx=0;
-  b.vy=0;
-
+  b.vx=0;b.vy=0;
   if(now>=c.recoverUntil){
    c.phase='approach';
    document.getElementById('message').textContent=b.player+'P · 산탄총 준비!';
@@ -896,20 +938,16 @@ function updateManulinCombo(b,dt,now){
   if(dist>PICKAXE_SHOT_RANGE){
    const sx=(t.x-b.x)/(dist||1);
    const sy=(t.y-b.y)/(dist||1);
-
    b.vx=sx*PICKAXE_APPROACH_SPEED;
    b.vy=sy*PICKAXE_APPROACH_SPEED;
    b.x+=b.vx*dt;
    b.y+=b.vy*dt;
    clampBall(b);
   }else{
-   /* 산탄총 발사 직전에도 완전히 정지 */
-   b.vx=0;
-   b.vy=0;
-
-   b.nextPickaxeSkill=0;
-   beginPickaxeSkill(b,t,now);
+   b.vx=0;b.vy=0;
+   b.rotation=Math.atan2(t.y-b.y,t.x-b.x);
    b.manulinCombo=null;
+   beginPickaxeSkill(b,t,now);
    b.attackLockUntil=now+ATTACK_END_LOCK;
    b.aiNextAction=now+randomBetween(500,800);
   }
@@ -919,7 +957,7 @@ function updateManulinCombo(b,dt,now){
  return true;
 }
 
-/* 곡괭이 AI: 거리와 쿨타임에 따라 공격 선택 */
+/* 곡괭이 AI */
 function updatePickaxeAI(b,t,now){
  if(b.manulinCombo)return false;
 
@@ -954,7 +992,6 @@ function updatePickaxeAI(b,t,now){
    return !!b.pickaxeSwing;
   }
  }
-
  return false;
 }
 
@@ -972,13 +1009,10 @@ function isPerformingAttack(b){
 /* 모든 캐릭터의 상황 판단 AI */
 function updateCombatAI(b,t,now,dt){
  if(!b||!t||b.type==='dummy'||b.hp<=0||t.hp<=0)return;
-
  if(b.stunUntil>now)return;
  if(b.heldBy||b.bite||b.grapple||b.mpAttack||b.pickaxeSwing||b.manulinCombo)return;
  if(t.heldBy)return;
-
  if(t.type==='mp'&&t.mpAttack?.kind==='gun')return;
-
  if(now<(b.attackLockUntil||0))return;
  if(now<(b.aiNextAction||0))return;
 
@@ -992,14 +1026,12 @@ function updateCombatAI(b,t,now,dt){
   if(biteReady&&distance<BITE_RANGE){
    attack(b,t,now);
    started=!!b.bite;
-  }
-  else if(shotReady){
+  }else if(shotReady){
    const oldShot=b.nextShot;
    attack(b,t,now);
    started=b.nextShot!==oldShot;
   }
  }
-
  else if(b.type==='snake'){
   const skillReady=now>=b.nextSnakeSkill;
   const tailReady=now>=b.nextTail;
@@ -1007,26 +1039,21 @@ function updateCombatAI(b,t,now,dt){
   if(skillReady&&distance<=SNAKE_SKILL_RANGE){
    attack(b,t,now);
    started=!!b.grapple;
-  }
-  else if(tailReady&&distance<=SNAKE_TAIL_LENGTH+RADIUS){
+  }else if(tailReady&&distance<=SNAKE_TAIL_LENGTH+RADIUS){
    attack(b,t,now);
    started=!!b.grapple;
   }
  }
-
  else if(b.type==='mp'){
   const before=b.mpAttack;
   attackMP(b,t,now);
   started=!before&&!!b.mpAttack;
  }
-
  else if(b.type==='pickaxe'){
   started=updatePickaxeAI(b,t,now);
  }
 
- if(started){
-  b.aiNextAction=now+randomBetween(AI.actionPauseMin,AI.actionPauseMax);
- }
+ if(started)b.aiNextAction=now+randomBetween(AI.actionPauseMin,AI.actionPauseMax);
 }
 
 /* 캐릭터별 공격 시작 판단 */
@@ -1220,20 +1247,24 @@ function landBite(attacker,target){
 }
 
 function collide(a,b){
- if(a.stunUntil>Date.now()||b.stunUntil>Date.now())return;
+ const now=Date.now();
+
+ if(a.stunUntil>now||b.stunUntil>now)return;
  if(a.heldBy||b.heldBy)return;
  if(a.bite||b.bite||a.grapple||b.grapple)return;
  if(a.mpAttack?.kind==='punch'||b.mpAttack?.kind==='punch')return;
 
- /* 마뉼린 콤보 중에는 일반 충돌 반동이 돌진을 방해하지 않게 한다. */
- if(a.manulinCombo||b.manulinCombo)return;
+ const aDash=a.manulinCombo&&
+  (a.manulinCombo.phase==='dash'||a.manulinCombo.phase==='recover');
+ const bDash=b.manulinCombo&&
+  (b.manulinCombo.phase==='dash'||b.manulinCombo.phase==='recover');
+ if(aDash||bDash)return;
 
  const dx=b.x-a.x,dy=b.y-a.y;
  const overlapX=RADIUS*2-Math.abs(dx);
  const overlapY=RADIUS*2-Math.abs(dy);
  if(overlapX<=0||overlapY<=0)return;
 
- const now=Date.now();
  const speedA=a.type==='mp'?MP_STAGES[a.mpStage].speed:SPEED;
  const speedB=b.type==='mp'?MP_STAGES[b.mpStage].speed:SPEED;
 
@@ -1297,13 +1328,10 @@ function loop(frame){
  balls.forEach(b=>{
   let busy=false;
 
-  /* 기절 중에는 이동과 공격을 모두 정지 */
   if(b.stunUntil>now){
-   b.vx=0;
-   b.vy=0;
+   b.vx=0;b.vy=0;
    busy=true;
   }else{
-   /* 기절이 끝나면 다시 무작위 방향으로 이동 */
    if(b.stunUntil>0){
     b.stunUntil=0;
     const angle=randomBetween(0,Math.PI*2);
@@ -1572,8 +1600,7 @@ function drawMPBullets(){
  });
 }
 
-/* 곡괭이 캐릭터 및 산탄총 렌더링 */
-
+/* 곡괭이 캐릭터 */
 function drawPickaxeBody(b){
  ctx.save();
  ctx.translate(b.x,b.y);
@@ -1603,76 +1630,215 @@ function drawPickaxeBody(b){
  ctx.restore();
 }
 
+/* 새 곡괭이 이미지: 정중앙 피벗으로 회전 */
 function drawPickaxeWeapon(b){
  const a=b.pickaxeSwing;
- if(!a)return;
- const progress=Math.min(a.elapsed/a.duration,1);
- const alpha=Math.min(1,progress*7)*Math.min(1,(1-progress)*7);
+ const c=b.manulinCombo;
+
+ let angle=0,alpha=1;
+
+ if(a){
+  const progress=Math.min(a.elapsed/a.duration,1);
+  angle=a.angle;
+  alpha=Math.min(1,progress*7)*Math.min(1,(1-progress)*7);
+ }else if(c&&c.phase==='dash'){
+  angle=c.angle+Math.PI*.72;
+  angle+=Math.sin(c.elapsed*.045)*.18;
+  alpha=1;
+ }else if(c&&c.phase==='recover'){
+  angle=c.angle+Math.PI*.72;
+  alpha=.95;
+ }else if(c&&c.phase==='approach'){
+  angle=Math.atan2(c.target.y-b.y,c.target.x-b.x)+Math.PI*.72;
+  alpha=.95;
+ }else{
+  return;
+ }
 
  ctx.save();
  ctx.globalAlpha=alpha;
-
- /* 캐릭터 정중앙을 회전축으로 고정 */
  ctx.translate(b.x,b.y);
- ctx.rotate(a.angle);
+ ctx.rotate(angle);
 
  if(pickaxeWeapon.complete&&pickaxeWeapon.naturalWidth){
   ctx.shadowColor='#a8dcff';
-  ctx.shadowBlur=13;
-
-  /* 이미지 속 손잡이 위치가 캐릭터 중심에 오도록 보정 */
+  ctx.shadowBlur=a?13:19;
   ctx.drawImage(
    pickaxeWeapon,
-   -PICKAXE_GRIP_X,
-   -PICKAXE_GRIP_Y,
+   -PICKAXE_IMAGE_WIDTH/2,
+   -PICKAXE_IMAGE_HEIGHT/2,
    PICKAXE_IMAGE_WIDTH,
    PICKAXE_IMAGE_HEIGHT
   );
  }else{
   ctx.strokeStyle='#79502d';ctx.lineWidth=13;
-  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(110,0);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-55,0);ctx.lineTo(55,0);ctx.stroke();
   ctx.strokeStyle='#b9d9ed';ctx.lineWidth=20;
-  ctx.beginPath();ctx.moveTo(70,-25);ctx.lineTo(110,-25);
-  ctx.lineTo(120,0);ctx.lineTo(110,25);ctx.lineTo(70,25);
+  ctx.beginPath();ctx.moveTo(25,-25);ctx.lineTo(55,-25);
+  ctx.lineTo(65,0);ctx.lineTo(55,25);ctx.lineTo(25,25);
   ctx.stroke();
  }
-
  ctx.restore();
 }
 
-function drawShotgunEffects(now){
- effects.forEach(e=>{
-  if(e.type!=='shotgunFlash')return;
-  const p=(now-e.start)/e.duration;
-  if(p<0||p>=1)return;
+/* 돌진 잔상 */
+function drawDashTrail(b,now){
+ if(!b.dashTrail?.length)return;
+ b.dashTrail.forEach((trail,i)=>{
+  const age=now-trail.start;
+  const alpha=Math.max(0,1-age/170)*(.22+i*.08);
+  if(alpha<=0)return;
+
   ctx.save();
-  ctx.translate(e.x,e.y);
-  ctx.rotate(e.angle);
-  ctx.globalAlpha=1-p;
-  ctx.fillStyle='#fff1bd';
-  ctx.shadowColor='#ffb84a';ctx.shadowBlur=25;
+  ctx.globalAlpha=alpha;
+  ctx.translate(trail.x,trail.y);
+  ctx.rotate(trail.angle);
+  ctx.fillStyle='#a9dcff';
+  ctx.shadowColor='#6dcaff';
+  ctx.shadowBlur=22;
   ctx.beginPath();
-  ctx.moveTo(45,0);
-  ctx.lineTo(95,-35*(1-p));
-  ctx.lineTo(75,0);
-  ctx.lineTo(95,35*(1-p));
-  ctx.closePath();ctx.fill();
+  ctx.ellipse(-18,0,57,30,0,0,Math.PI*2);
+  ctx.fill();
   ctx.restore();
  });
 }
 
+/* 돌진 시 바닥의 속도선 */
+function drawDashSpeedLines(b){
+ const c=b.manulinCombo;
+ if(!c||c.phase!=='dash')return;
+
+ const angle=c.angle;
+ ctx.save();
+ ctx.translate(b.x,b.y);
+ ctx.rotate(angle+Math.PI);
+ ctx.globalAlpha=.48;
+ ctx.strokeStyle='#b9e9ff';
+ ctx.lineWidth=4;
+ ctx.lineCap='round';
+
+ for(let i=0;i<5;i++){
+  const yy=(i-2)*24;
+  const length=34+(i%2)*18;
+  ctx.beginPath();
+  ctx.moveTo(-RADIUS-8,yy);
+  ctx.lineTo(-RADIUS-length,yy);
+  ctx.stroke();
+ }
+ ctx.restore();
+}
+
+/* 샷건 발사 순간 표시 및 반동 애니메이션 */
+function drawPickaxeShotgun(b){
+ const v=b.shotgunVisual;
+ if(!v)return;
+
+ const elapsed=Date.now()-v.start;
+ if(elapsed>=v.duration){
+  b.shotgunVisual=null;
+  return;
+ }
+
+ const progress=elapsed/v.duration;
+ const alpha=progress<.15?progress/.15:
+  progress>.75?(1-progress)/.25:1;
+
+ const recoil=Math.sin(Math.min(progress/.25,1)*Math.PI)*PICKAXE_SHOT_RECOIL;
+
+ ctx.save();
+ ctx.globalAlpha=Math.max(0,alpha);
+ ctx.translate(
+  b.x+Math.cos(v.angle)*(48-recoil),
+  b.y+Math.sin(v.angle)*(48-recoil)
+ );
+ ctx.rotate(v.angle);
+
+ if(shotgunImage.complete&&shotgunImage.naturalWidth){
+  ctx.shadowColor='#ffcf83';
+  ctx.shadowBlur=12;
+  ctx.drawImage(shotgunImage,-10,-24,112,48);
+ }else{
+  ctx.fillStyle='#4a3325';
+  ctx.strokeStyle='#d5c5a5';
+  ctx.lineWidth=3;
+  ctx.beginPath();
+  ctx.roundRect(-8,-12,105,24,5);
+  ctx.fill();
+  ctx.stroke();
+ }
+ ctx.restore();
+}
+
+/* 산탄총 발사 연출 */
+function drawShotgunEffects(now){
+ effects.forEach(e=>{
+  if(e.type!=='shotgunFlash'&&e.type!=='shotgunSmoke'&&e.type!=='shotgunKick')return;
+  const p=(now-e.start)/e.duration;
+  if(p<0||p>=1)return;
+
+  ctx.save();
+  ctx.translate(e.x,e.y);
+  ctx.rotate(e.angle);
+  ctx.globalAlpha=1-p;
+
+  if(e.type==='shotgunFlash'){
+   ctx.fillStyle='#fff1bd';
+   ctx.shadowColor='#ffb84a';
+   ctx.shadowBlur=30;
+   ctx.beginPath();
+   ctx.moveTo(48,0);
+   ctx.lineTo(110,-42*(1-p));
+   ctx.lineTo(82,0);
+   ctx.lineTo(110,42*(1-p));
+   ctx.closePath();
+   ctx.fill();
+
+   ctx.fillStyle='#fff';
+   ctx.beginPath();
+   ctx.arc(54,0,18*(1-p),0,Math.PI*2);
+   ctx.fill();
+  }
+
+  if(e.type==='shotgunSmoke'){
+   for(let i=0;i<4;i++){
+    ctx.globalAlpha=(1-p)*.2;
+    ctx.fillStyle='#d9e0e6';
+    ctx.beginPath();
+    ctx.arc(65+p*55+i*12,(i-1.5)*12,9+p*10,0,Math.PI*2);
+    ctx.fill();
+   }
+  }
+
+  if(e.type==='shotgunKick'){
+   ctx.globalAlpha=(1-p)*.65;
+   ctx.strokeStyle='#ffd68c';
+   ctx.lineWidth=5*(1-p);
+   ctx.beginPath();
+   ctx.arc(0,0,35+p*55,0,Math.PI*2);
+   ctx.stroke();
+  }
+  ctx.restore();
+ });
+}
+
+/* 산탄총 탄환 */
 function drawPickaxePellets(){
  pickaxePellets.forEach(p=>{
   ctx.save();
   p.trail.forEach((q,i)=>{
    ctx.globalAlpha=(i+1)/p.trail.length*.35;
    ctx.fillStyle='#ffe5ad';
-   ctx.beginPath();ctx.arc(q.x,q.y,2+i*.6,0,Math.PI*2);ctx.fill();
+   ctx.beginPath();
+   ctx.arc(q.x,q.y,2+i*.6,0,Math.PI*2);
+   ctx.fill();
   });
   ctx.globalAlpha=1;
   ctx.fillStyle='#fff0c7';
-  ctx.shadowColor='#ffcf75';ctx.shadowBlur=10;
-  ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);ctx.fill();
+  ctx.shadowColor='#ffcf75';
+  ctx.shadowBlur=10;
+  ctx.beginPath();
+  ctx.arc(p.x,p.y,4,0,Math.PI*2);
+  ctx.fill();
   ctx.restore();
  });
 }
@@ -1734,6 +1900,19 @@ function drawStunOverlay(b,now){
  ctx.fillStyle='#000000';
  ctx.fill();
  ctx.restore();
+
+ const remaining=b.stunUntil-now;
+ if(remaining>0){
+  ctx.save();
+  ctx.globalAlpha=.85;
+  ctx.fillStyle='#d7f4ff';
+  ctx.font='bold 25px Arial';
+  ctx.textAlign='center';
+  ctx.shadowColor='#65cfff';
+  ctx.shadowBlur=12;
+  ctx.fillText('✦',b.x+45,b.y-85);
+  ctx.restore();
+ }
 }
 
 function draw(){
@@ -1759,8 +1938,25 @@ function draw(){
 
  effects=effects.filter(e=>{
   if(e.type==='muzzle'||e.type==='casing'||e.type==='smoke'||
-     e.type==='candyHeal'||e.type==='shotgunFlash'){
-   return (now-e.start)<e.duration;
+     e.type==='candyHeal'||e.type==='shotgunFlash'||
+     e.type==='shotgunSmoke'||e.type==='shotgunKick'||
+     e.type==='dashImpact'){
+   const alive=(now-e.start)<e.duration;
+
+   if(e.type==='dashImpact'&&alive){
+    const p=(now-e.start)/e.duration;
+    ctx.save();
+    ctx.globalAlpha=1-p;
+    ctx.strokeStyle='#d9f2ff';
+    ctx.lineWidth=8*(1-p)+1;
+    ctx.shadowColor='#7bcfff';
+    ctx.shadowBlur=20;
+    ctx.beginPath();
+    ctx.arc(e.x,e.y,18+p*78,0,Math.PI*2);
+    ctx.stroke();
+    ctx.restore();
+   }
+   return alive;
   }
 
   const progress=(now-e.start)/e.duration;
@@ -1786,6 +1982,7 @@ function draw(){
   ctx.restore();return true;
  });
 
+ /* 기본 캐릭터 */
  balls.forEach(b=>{
   if(b.type==='snake'||b.type==='mp'||b.type==='pickaxe')return;
   ctx.save();ctx.translate(b.x,b.y);
@@ -1851,14 +2048,25 @@ function draw(){
   ctx.save();ctx.translate(b.x,b.y);drawSnakeBody(b);ctx.restore();
  });
 
+ /* 마뉼린 돌진 잔상과 속도선 */
+ balls.forEach(b=>{
+  if(b.type==='pickaxe'){
+   drawDashTrail(b,now);
+   drawDashSpeedLines(b);
+  }
+ });
+
+ /* 곡괭이 캐릭터 */
  balls.forEach(b=>{
   if(b.type==='pickaxe')drawPickaxeBody(b);
  });
 
+ /* 곡괭이 무기 */
  balls.forEach(b=>{
   if(b.type==='pickaxe')drawPickaxeWeapon(b);
  });
 
+ /* MP */
  balls.forEach(b=>{
   if(b.type==='mp')drawMPBody(b);
  });
@@ -1867,6 +2075,11 @@ function draw(){
  });
  balls.forEach(b=>{
   if(b.type==='mp')drawMPGun(b);
+ });
+
+ /* 샷건은 마뉼린 캐릭터 앞에 렌더링 */
+ balls.forEach(b=>{
+  if(b.type==='pickaxe')drawPickaxeShotgun(b);
  });
 
  drawGunEffects(now);
@@ -1880,7 +2093,6 @@ function draw(){
   }
  });
 
- /* 모든 캐릭터 렌더링이 끝난 뒤 기절 효과 적용 */
  balls.forEach(b=>drawStunOverlay(b,now));
 
  balls.forEach(b=>{
